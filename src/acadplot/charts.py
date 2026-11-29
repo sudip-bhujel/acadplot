@@ -104,7 +104,7 @@ def plot_scatter(
     series: List[Tuple],
     location: str = "best",
     fig_size: Optional[Tuple[float, float]] = None,
-    label: Tuple[str, str] = ("x-label", "y-label"),
+    label: Optional[Tuple[str, str]] = None,
     ax=None,
     font_size: Optional[float] = None,
     label_size: Optional[float] = None,
@@ -114,7 +114,7 @@ def plot_scatter(
     ncols: int = 1,
     columnspacing: float = 0.5,
     grid: Optional[str] = None,
-    fname: Optional[str] = "scatter_plot.pdf",
+    fname: Optional[str] = None,
     legend_outside: bool | str = False,
 ):
     """Plot one or more scatter series."""
@@ -129,8 +129,11 @@ def plot_scatter(
 
     fig, ax = _prepare_axes(ax, fig_size)
     ax.set_prop_cycle(color=list(style["palette"]))
-    ax.set_xlabel(label[0], fontsize=label_size)
-    ax.set_ylabel(label[1], fontsize=label_size)
+    ax.xaxis.label.set_size(label_size)
+    ax.yaxis.label.set_size(label_size)
+    if label:
+        ax.set_xlabel(label[0])
+        ax.set_ylabel(label[1])
     apply_grid(ax, grid or str(style["line_grid"]))
 
     palette_iter = cycle(style["palette"])
@@ -165,7 +168,7 @@ def plot_errorbar(
     series: List[Tuple],
     location: str = "best",
     fig_size: Optional[Tuple[float, float]] = None,
-    label: Tuple[str, str] = ("x-label", "y-label"),
+    label: Optional[Tuple[str, str]] = None,
     ax=None,
     font_size: Optional[float] = None,
     label_size: Optional[float] = None,
@@ -175,7 +178,7 @@ def plot_errorbar(
     ncols: int = 1,
     columnspacing: float = 0.5,
     grid: Optional[str] = None,
-    fname: Optional[str] = "errorbar_plot.pdf",
+    fname: Optional[str] = None,
     legend_outside: bool | str = False,
 ):
     """Plot line series with error bars."""
@@ -188,8 +191,11 @@ def plot_errorbar(
 
     fig, ax = _prepare_axes(ax, fig_size)
     ax.set_prop_cycle(color=list(style["palette"]))
-    ax.set_xlabel(label[0], fontsize=label_size)
-    ax.set_ylabel(label[1], fontsize=label_size)
+    ax.xaxis.label.set_size(label_size)
+    ax.yaxis.label.set_size(label_size)
+    if label:
+        ax.set_xlabel(label[0])
+        ax.set_ylabel(label[1])
     apply_grid(ax, grid or str(style["line_grid"]))
 
     for item in series:
@@ -227,7 +233,7 @@ def plot_errorbar(
 def plot_box(
     groups: List[Tuple],
     fig_size: Optional[Tuple[float, float]] = None,
-    label: Tuple[str, str] = ("Group", "Value"),
+    label: Optional[Tuple[str, str]] = None,
     ax=None,
     font_size: Optional[float] = None,
     label_size: Optional[float] = None,
@@ -235,7 +241,7 @@ def plot_box(
     legend_size: Optional[float] = None,
     location: Optional[str] = None,
     grid: Optional[str] = None,
-    fname: Optional[str] = "box_plot.pdf",
+    fname: Optional[str] = None,
     legend_outside: bool | str = False,
 ):
     """Plot grouped distributions as a box plot."""
@@ -258,8 +264,11 @@ def plot_box(
         colors.append(color if color is not None else next(palette_iter))
 
     fig, ax = _prepare_axes(ax, fig_size)
-    ax.set_xlabel(label[0], fontsize=label_size)
-    ax.set_ylabel(label[1], fontsize=label_size)
+    ax.xaxis.label.set_size(label_size)
+    ax.yaxis.label.set_size(label_size)
+    if label:
+        ax.set_xlabel(label[0])
+        ax.set_ylabel(label[1])
     apply_grid(ax, grid or "major-y")
 
     box = ax.boxplot(
@@ -302,7 +311,7 @@ def plot_box(
 def plot_heatmap(
     matrix: Sequence[Sequence[float]],
     fig_size: Optional[Tuple[float, float]] = None,
-    label: Tuple[str, str] = ("x-label", "y-label"),
+    label: Optional[Tuple[str, str]] = None,
     ax=None,
     xticklabels: Optional[Sequence[str]] = None,
     yticklabels: Optional[Sequence[str]] = None,
@@ -314,7 +323,7 @@ def plot_heatmap(
     label_size: Optional[float] = None,
     tick_size: Optional[float] = None,
     legend_size: Optional[float] = None,
-    fname: Optional[str] = "heatmap.pdf",
+    fname: Optional[str] = None,
 ):
     """Plot a matrix heatmap with optional annotations and colorbar."""
     style = get_current_style()
@@ -326,8 +335,11 @@ def plot_heatmap(
 
     fig, ax = _prepare_axes(ax, fig_size)
     image = ax.imshow(matrix, cmap=cmap, aspect="auto", zorder=2)
-    ax.set_xlabel(label[0], fontsize=label_size)
-    ax.set_ylabel(label[1], fontsize=label_size)
+    ax.xaxis.label.set_size(label_size)
+    ax.yaxis.label.set_size(label_size)
+    if label:
+        ax.set_xlabel(label[0])
+        ax.set_ylabel(label[1])
 
     if xticklabels is not None:
         ax.set_xticks(range(len(xticklabels)))

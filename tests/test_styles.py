@@ -375,6 +375,20 @@ def test_bar_patterns_apply_to_bar_variants():
     plt.close(fig)
 
 
+def test_plot_bar_dodges_series_that_share_x():
+    configure_plot_style(layout="paper-1col", theme="classic", latex=False)
+
+    fig, ax = plot_bar([([0, 1], [2, 3], "A"), ([0, 1], [1, 2], "B")], "upper left")
+    centers = [patch.get_x() + patch.get_width() / 2 for patch in ax.patches]
+    assert centers == [-0.175, 0.825, 0.175, 1.175]
+    assert ax.get_xlabel() == "" and ax.get_ylabel() == ""
+    plt.close(fig)
+
+    fig, ax = plot_bar([([0], [2], "A"), ([1], [3], "B")], "upper left")
+    assert [patch.get_x() + patch.get_width() / 2 for patch in ax.patches] == [0, 1]
+    plt.close(fig)
+
+
 def test_default_save_uses_tight_bbox_without_padding():
     configure_plot_style(layout="paper-1col", theme="classic", latex=False)
     captured = {}

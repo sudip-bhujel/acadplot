@@ -417,24 +417,5 @@ def available_patterns() -> tuple[str, ...]:
     return tuple(patterns)
 
 
-colors = {
-    "blue": "#0173B2",
-    "orange": "#DE8F05",
-    "green": "#029E73",
-    "purple": "#CC78BC",
-    "brown": "#CA9161",
-    "yellow": "#ECE133",
-    "sky_blue": "#56B4E9",
-    "gray": "#949494",
-    "red": "#D55E00",
-    "pink": "#CC79A7",
-    "teal": "#009E73",
-    "olive": "#808000",
-    "navy": "#0072B2",
-    "maroon": "#800000",
-    "lime": "#00FF00",
-    "cyan": "#00FFFF",
-    "magenta": "#FF00FF",
-    "dark_gray": "#404040",
-    "light_gray": "#D3D3D3",
-}
+# Named colors for the active theme; filled and kept in sync by styles.py.
+colors: dict[str, str] = {}

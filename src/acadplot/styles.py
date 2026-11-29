@@ -3,6 +3,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
+from functools import lru_cache
 import shutil
 import subprocess
 from typing import Iterator, Literal
@@ -573,6 +574,7 @@ def _resolve_latex(latex: LatexMode, font: str) -> bool:
     raise ValueError("latex must be True, False, or 'auto'.")
 
 
+@lru_cache(maxsize=None)
 def _latex_available(font: str) -> bool:
     if shutil.which("latex") is None:
         return False
@@ -594,7 +596,7 @@ def _latex_available(font: str) -> bool:
     return True
 
 
-_CURRENT_STYLE = _build_style("paper-1col", "classic", "inconsolata", True)
+_CURRENT_STYLE = _build_style("paper-1col", "classic", "inconsolata", "auto")
 
 
 def available_layouts() -> tuple[str, ...]:
@@ -638,6 +640,9 @@ def _sync_public_colors(style: dict[str, object]) -> None:
 
     utils.colors.clear()
     utils.colors.update(style["colors"])
+
+
+_sync_public_colors(_CURRENT_STYLE)
 
 
 def _apply_rcparams(style: dict[str, object]) -> None:
@@ -701,7 +706,7 @@ def configure_plot_style(
     layout: str = "paper-1col",
     theme: str = "classic",
     font: str = "inconsolata",
-    latex: LatexMode = True,
+    latex: LatexMode = "auto",
     font_size: float | None = None,
     label_size: float | None = None,
     tick_size: float | None = None,

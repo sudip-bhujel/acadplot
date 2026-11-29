@@ -53,7 +53,7 @@ def plot_line(
     lines: List[Tuple],
     location: str,
     fig_size: Optional[Tuple[float, float]] = None,
-    label: Tuple[str, str] = ("x-label", "y-label"),
+    label: Optional[Tuple[str, str]] = None,
     ax=None,
     xticks: Optional[List[float] | range] = None,
     yticks: Optional[List[float] | range] = None,
@@ -66,7 +66,7 @@ def plot_line(
     ncols: int = 1,
     columnspacing: float = 0.5,
     grid: Optional[str] = None,
-    fname: Optional[str] = "plot.pdf",
+    fname: Optional[str] = None,
     legend_outside: bool | str = False,
 ):
     """Plot multiple lines with markers and a legend.
@@ -78,7 +78,7 @@ def plot_line(
             use the active theme palette cycle.
         location (str): Location of the legend.
         fig_size (Tuple[float, float], optional): Figure size. Defaults to the active style.
-        label (Tuple[str, str], optional): Labels for the x and y axes. Defaults to ("x-label", "y-label").
+        label (Tuple[str, str], optional): Labels for the x and y axes. Defaults to None (no axis labels).
         ax (Optional[plt.Axes], optional): Axes to plot on. Creates new if None. Defaults to None.
         xticks (Optional[List[float] | range], optional): Custom x-axis ticks. Defaults to None.
         yticks (Optional[List[float] | range], optional): Custom y-axis ticks. Defaults to None.
@@ -91,7 +91,7 @@ def plot_line(
         ncols (int, optional): Number of columns in the legend. Defaults to 1.
         columnspacing (float, optional): Spacing between legend columns. Defaults to 0.5.
         grid (str, optional): Grid preset: "major-y", "major", "major-minor", or "none".
-        fname (Optional[str], optional): Filename to save the plot. Defaults to "plot.pdf".
+        fname (Optional[str], optional): Filename to save the plot. Defaults to None (not saved).
     """
     style = get_current_style()
     if fig_size is None:
@@ -110,8 +110,11 @@ def plot_line(
         fig = ax.figure
 
     ax.set_prop_cycle(color=list(style["palette"]))
-    ax.set_xlabel(label[0], fontsize=label_size)
-    ax.set_ylabel(label[1], fontsize=label_size)
+    ax.xaxis.label.set_size(label_size)
+    ax.yaxis.label.set_size(label_size)
+    if label:
+        ax.set_xlabel(label[0])
+        ax.set_ylabel(label[1])
     apply_grid(ax, grid or str(style["line_grid"]))
 
     for line in lines:

@@ -386,10 +386,10 @@ You can also override font size for one plot call:
 plot_line(data, location="upper left", font_size=10.5, fname="column_plot.pdf")
 ```
 
-Use `latex="auto"` to use LaTeX only when the local TeX installation and required font package are available:
+LaTeX defaults to `latex="auto"`: it is used only when the local TeX installation and required font package are available. Pass `latex=True` to require it, or `latex=False` to turn it off:
 
 ```python
-configure_plot_style(layout="paper-2col", latex="auto")
+configure_plot_style(layout="paper-2col", latex=True)
 ```
 
 ### Basic Plot
@@ -415,7 +415,7 @@ plot_line(
     grid="major",
     ystart=0,
     yticks=range(0, 30, 5),
-    fname="output.pdf"
+    fname="output.pdf",
 )
 ```
 
@@ -437,7 +437,7 @@ plot_line(
     location="upper left",
     fig_size=(5, 3),  # Custom figure size (width, height)
     label=("X-axis Label", "Y-axis Label"),
-    fname="large_plot.pdf"
+    fname="large_plot.pdf",
 )
 ```
 
@@ -533,7 +533,7 @@ plot_bar(
     location="upper left",
     label=("X-axis Label", "Y-axis Label"),
     xticklabels=["Group A", "Group B", "Group C"],
-    fname="single_bar.pdf"
+    fname="single_bar.pdf",
 )
 ```
 
@@ -554,7 +554,7 @@ plot_grouped_bar(
     grouped_data,
     location="upper left",
     label=("X-axis Label", "Y-axis Label"),
-    fname="grouped_bar.pdf"
+    fname="grouped_bar.pdf",
 )
 ```
 
@@ -619,7 +619,7 @@ plot_stacked_bar(
     stacks,
     location="upper left",
     label=("X-axis Label", "Y-axis Label"),
-    fname="stacked_bar.pdf"
+    fname="stacked_bar.pdf",
 )
 ```
 
@@ -715,10 +715,25 @@ Available color names or indices (0-19):
 
 ```python
 colors = {
-    "blue", "orange", "green", "purple", "brown", "yellow",
-    "sky_blue", "gray", "red", "pink", "teal", "olive",
-    "navy", "maroon", "lime", "cyan", "magenta",
-    "dark_gray", "light_gray"
+    "blue",
+    "orange",
+    "green",
+    "purple",
+    "brown",
+    "yellow",
+    "sky_blue",
+    "gray",
+    "red",
+    "pink",
+    "teal",
+    "olive",
+    "navy",
+    "maroon",
+    "lime",
+    "cyan",
+    "magenta",
+    "dark_gray",
+    "light_gray",
 }
 ```
 
@@ -728,12 +743,32 @@ Use marker names or indices (0-26):
 
 ```python
 markers = {
-    "square", "triangle_up", "pentagon", "circle", "star",
-    "plus_filled", "triangle_down", "diamond", "x_filled",
-    "triangle_left", "triangle_right", "thin_diamond",
-    "hexagon1", "hexagon2", "plus", "x", "vline", "hline",
-    "point", "pixel", "tri_down", "tri_up", "tri_left",
-    "tri_right", "octagon", "none"
+    "square",
+    "triangle_up",
+    "pentagon",
+    "circle",
+    "star",
+    "plus_filled",
+    "triangle_down",
+    "diamond",
+    "x_filled",
+    "triangle_left",
+    "triangle_right",
+    "thin_diamond",
+    "hexagon1",
+    "hexagon2",
+    "plus",
+    "x",
+    "vline",
+    "hline",
+    "point",
+    "pixel",
+    "tri_down",
+    "tri_up",
+    "tri_left",
+    "tri_right",
+    "octagon",
+    "none",
 }
 ```
 
@@ -746,7 +781,7 @@ markers = {
 - `lines` (List[Tuple]): List of lines to plot, each defined by `(x_values, y_values, marker, label)` or `(x_values, y_values, color, marker, label)`
 - `location` (str): Location of the legend (e.g., "upper left", "lower right")
 - `fig_size` (Tuple[float, float]): Figure size (width, height) in inches. Defaults to the active layout profile
-- `label` (Tuple[str, str]): Labels for x and y axes. Default: `("x-label", "y-label")`
+- `label` (Tuple[str, str]): Labels for x and y axes. Default: `None` (no labels)
 - `ax` (Optional[plt.Axes]): Axes to plot on. Creates new if None
 - `xticks` (Optional[List[float] | range]): Custom x-axis ticks
 - `yticks` (Optional[List[float] | range]): Custom y-axis ticks
@@ -754,7 +789,7 @@ markers = {
 - `ystart` (Optional[float]): Minimum y-axis value
 - `font_size` (int): Font size for the plot. Defaults to the active layout profile
 - `grid` (str): Grid preset: `"major-y"`, `"major"`, `"major-minor"`, or `"none"`
-- `fname` (Optional[str]): Filename to save the plot. Default: `"plot.pdf"`
+- `fname` (Optional[str]): Filename to save the plot. Default: `None` (not saved)
 
 ### `draw(ax, x, y, color_key, marker_key, label)`
 

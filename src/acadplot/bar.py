@@ -125,7 +125,7 @@ def plot_bar(
     bars: List[Tuple],
     location: str,
     fig_size: Optional[Tuple[float, float]] = None,
-    label: Tuple[str, str] = ("x-label", "y-label"),
+    label: Optional[Tuple[str, str]] = None,
     ax=None,
     xticklabels: Optional[List[str]] = None,
     rotation: float = 0.0,
@@ -138,7 +138,7 @@ def plot_bar(
     bar_width: float = 0.35,
     patterns: Optional[Sequence[str | int] | dict[str, str | int]] = None,
     grid: Optional[str] = None,
-    fname: Optional[str] = "bar_plot.pdf",
+    fname: Optional[str] = None,
     legend_outside: bool | str = False,
 ):
     """Plot a bar chart with a legend.
@@ -146,10 +146,11 @@ def plot_bar(
     Args:
         bars (List[Tuple]): List of bars, each defined by x positions, y values,
             optional color name/index/raw Matplotlib color, and label. Omit color
-            to use the active theme palette cycle.
+            to use the active theme palette cycle. Series that share x positions
+            are drawn side by side, centered on each position.
         location (str): Location of the legend.
         fig_size (Tuple[float, float], optional): Figure size. Defaults to the active style.
-        label (Tuple[str, str], optional): Labels for the x and y axes. Defaults to ("x-label", "y-label").
+        label (Tuple[str, str], optional): Labels for the x and y axes. Defaults to None (no axis labels).
         ax (Optional[plt.Axes], optional): Axes to plot on. Creates new if None. Defaults to None.
         xticklabels (Optional[List[str]], optional): Labels for x-axis ticks. Defaults to None.
         rotation (float, optional): Rotation angle for x-tick labels. Defaults to 0.0.
@@ -161,7 +162,7 @@ def plot_bar(
         columnspacing (float, optional): Spacing between legend columns. Defaults to 0.5.
         bar_width (float, optional): Width of the bars. Defaults to 0.35.
         grid (str, optional): Grid preset: "major-y", "major", "major-minor", or "none".
-        fname (Optional[str], optional): Filename to save the plot. Defaults to "bar_plot.pdf".
+        fname (Optional[str], optional): Filename to save the plot. Defaults to None (not saved).
     """
     style = get_current_style()
     if fig_size is None:
@@ -177,12 +178,20 @@ def plot_bar(
     fig, ax = _prepare_axes(ax, fig_size)
 
     ax.set_prop_cycle(color=list(style["palette"]))
-    ax.set_xlabel(label[0], fontsize=label_size)
-    ax.set_ylabel(label[1], fontsize=label_size)
+    ax.xaxis.label.set_size(label_size)
+    ax.yaxis.label.set_size(label_size)
+    if label:
+        ax.set_xlabel(label[0])
+        ax.set_ylabel(label[1])
     apply_grid(ax, grid or str(style["bar_grid"]))
 
+    all_x = [pos for bar in bars for pos in bar[0]]
+    dodge = len(all_x) != len(set(all_x))
     for bar_idx, bar in enumerate(bars):
         x, y, color_key, pattern_key, bar_label = _parse_bar(bar)
+        if dodge:
+            offset = (bar_idx - len(bars) / 2 + 0.5) * bar_width
+            x = [pos + offset for pos in x]
         pattern = _resolve_pattern(patterns, bar_idx, bar_label, pattern_key)
         draw_bar(ax, x, y, color_key, bar_label, bar_width, pattern)
 
@@ -204,7 +213,7 @@ def plot_grouped_bar(
     groups: List[Tuple[str, List[Tuple]]],
     location: str,
     fig_size: Optional[Tuple[float, float]] = None,
-    label: Tuple[str, str] = ("x-label", "y-label"),
+    label: Optional[Tuple[str, str]] = None,
     ax=None,
     rotation: float = 0.0,
     font_size: Optional[float] = None,
@@ -216,7 +225,7 @@ def plot_grouped_bar(
     bar_width: float = 0.25,
     patterns: Optional[Sequence[str | int] | dict[str, str | int]] = None,
     grid: Optional[str] = None,
-    fname: Optional[str] = "grouped_bar_plot.pdf",
+    fname: Optional[str] = None,
     legend_outside: bool | str = False,
 ):
     """Plot a grouped bar chart with multiple bars per group.
@@ -227,7 +236,7 @@ def plot_grouped_bar(
             color to use the active theme palette cycle.
         location (str): Location of the legend.
         fig_size (Tuple[float, float], optional): Figure size. Defaults to the active style.
-        label (Tuple[str, str], optional): Labels for the x and y axes. Defaults to ("x-label", "y-label").
+        label (Tuple[str, str], optional): Labels for the x and y axes. Defaults to None (no axis labels).
         ax (Optional[plt.Axes], optional): Axes to plot on. Creates new if None. Defaults to None.
         rotation (float, optional): Rotation angle for x-tick labels. Defaults to 0.0.
         font_size (float, optional): Base font size for labels, ticks, and legend. Defaults to the active style.
@@ -238,7 +247,7 @@ def plot_grouped_bar(
         columnspacing (float, optional): Spacing between legend columns. Defaults to 0.5.
         bar_width (float, optional): Width of each bar. Defaults to 0.25.
         grid (str, optional): Grid preset: "major-y", "major", "major-minor", or "none".
-        fname (Optional[str], optional): Filename to save the plot. Defaults to "grouped_bar_plot.pdf".
+        fname (Optional[str], optional): Filename to save the plot. Defaults to None (not saved).
     """
     style = get_current_style()
     if fig_size is None:
@@ -254,8 +263,11 @@ def plot_grouped_bar(
     fig, ax = _prepare_axes(ax, fig_size)
 
     ax.set_prop_cycle(color=list(style["palette"]))
-    ax.set_xlabel(label[0], fontsize=label_size)
-    ax.set_ylabel(label[1], fontsize=label_size)
+    ax.xaxis.label.set_size(label_size)
+    ax.yaxis.label.set_size(label_size)
+    if label:
+        ax.set_xlabel(label[0])
+        ax.set_ylabel(label[1])
     apply_grid(ax, grid or str(style["bar_grid"]))
 
     n_bars = len(groups[0][1]) if groups else 0
@@ -287,7 +299,7 @@ def plot_stacked_bar(
     stacks: List[Tuple],
     location: str,
     fig_size: Optional[Tuple[float, float]] = None,
-    label: Tuple[str, str] = ("x-label", "y-label"),
+    label: Optional[Tuple[str, str]] = None,
     ax=None,
     rotation: float = 0.0,
     font_size: Optional[float] = None,
@@ -299,7 +311,7 @@ def plot_stacked_bar(
     bar_width: float = 0.35,
     patterns: Optional[Sequence[str | int] | dict[str, str | int]] = None,
     grid: Optional[str] = None,
-    fname: Optional[str] = "stacked_bar_plot.pdf",
+    fname: Optional[str] = None,
     legend_outside: bool | str = False,
 ):
     """Plot a stacked bar chart.
@@ -311,7 +323,7 @@ def plot_stacked_bar(
             the active theme palette cycle.
         location (str): Location of the legend.
         fig_size (Tuple[float, float], optional): Figure size. Defaults to the active style.
-        label (Tuple[str, str], optional): Labels for the x and y axes. Defaults to ("x-label", "y-label").
+        label (Tuple[str, str], optional): Labels for the x and y axes. Defaults to None (no axis labels).
         ax (Optional[plt.Axes], optional): Axes to plot on. Creates new if None. Defaults to None.
         rotation (float, optional): Rotation angle for x-tick labels. Defaults to 0.0.
         font_size (float, optional): Base font size for labels, ticks, and legend. Defaults to the active style.
@@ -322,7 +334,7 @@ def plot_stacked_bar(
         columnspacing (float, optional): Spacing between legend columns. Defaults to 0.5.
         bar_width (float, optional): Width of the bars. Defaults to 0.35.
         grid (str, optional): Grid preset: "major-y", "major", "major-minor", or "none".
-        fname (Optional[str], optional): Filename to save the plot. Defaults to "stacked_bar_plot.pdf".
+        fname (Optional[str], optional): Filename to save the plot. Defaults to None (not saved).
     """
     style = get_current_style()
     if fig_size is None:
@@ -338,8 +350,11 @@ def plot_stacked_bar(
     fig, ax = _prepare_axes(ax, fig_size)
 
     ax.set_prop_cycle(color=list(style["palette"]))
-    ax.set_xlabel(label[0], fontsize=label_size)
-    ax.set_ylabel(label[1], fontsize=label_size)
+    ax.xaxis.label.set_size(label_size)
+    ax.yaxis.label.set_size(label_size)
+    if label:
+        ax.set_xlabel(label[0])
+        ax.set_ylabel(label[1])
     apply_grid(ax, grid or str(style["bar_grid"]))
 
     x_positions = range(len(categories))
