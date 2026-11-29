@@ -1,10 +1,19 @@
 from typing import List
 
 import matplotlib.pyplot as plt
-from matplotlib.colors import is_color_like, to_rgba
+from matplotlib.colors import is_color_like, to_rgb, to_rgba
 
 from .styles import get_current_style
 from .utils import colors, markers, new_alpha, patterns
+
+# Marker fill opacity; outlines are a darker shade of the series color, so
+# markers and legend keys stay crisp.
+MARKER_FILL_ALPHA = 0.85
+
+
+def marker_edge_color(color) -> tuple[float, float, float]:
+    """Return the marker outline color: ``color`` darkened by about 30%."""
+    return tuple(channel * 0.72 for channel in to_rgb(color))
 
 # Distinct filled shapes, cycled for series that omit a marker.
 _CYCLE_MARKERS = (
@@ -165,8 +174,8 @@ def draw(
         **color_kwargs,
     )
     resolved_color = line.get_color()
-    line.set_markerfacecolor(new_alpha(to_rgba(resolved_color), 0.3))
-    line.set_markeredgecolor(resolved_color)
+    line.set_markerfacecolor(new_alpha(to_rgba(resolved_color), MARKER_FILL_ALPHA))
+    line.set_markeredgecolor(marker_edge_color(resolved_color))
 
 
 def draw_bar(

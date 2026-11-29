@@ -6,7 +6,9 @@ from matplotlib.colors import to_rgba
 from matplotlib.patches import Patch
 
 from .draw import (
+    MARKER_FILL_ALPHA,
     fill_color_marker,
+    marker_edge_color,
     parse_xy_series,
     resolve_color_key,
     resolve_marker_key,
@@ -86,8 +88,8 @@ def plot_scatter(
             y,
             s=marker_size,
             marker=marker,
-            facecolors=new_alpha(to_rgba(color), 0.3),
-            edgecolors=color,
+            facecolors=new_alpha(to_rgba(color), MARKER_FILL_ALPHA),
+            edgecolors=[marker_edge_color(color)],
             linewidths=float(style["marker_edge_width"]),
             label=series_label,
             zorder=3,
@@ -158,8 +160,8 @@ def plot_errorbar(
             **color_kwargs,
         )
         resolved_color = line.get_color()
-        line.set_markerfacecolor(new_alpha(to_rgba(resolved_color), 0.3))
-        line.set_markeredgecolor(resolved_color)
+        line.set_markerfacecolor(new_alpha(to_rgba(resolved_color), MARKER_FILL_ALPHA))
+        line.set_markeredgecolor(marker_edge_color(resolved_color))
 
     styled_legend(
         ax,
