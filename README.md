@@ -63,13 +63,13 @@ plot types:
 
 The examples cover all built-in themes and layout profiles:
 
-- `classic` with `paper-1col`: line plot
-- `classic` with `paper-2col`: compact monospace line plot
-- `nature` with `paper-1col`: bar plot
-- `colorblind` with `paper-2col`: grouped bar plot for one column in a two-column paper
+- `colorblind` (default) with `paper-1col`: line plot
+- `colorblind` with `paper-2col`: compact monospace line plot and grouped bar plot for one column in a two-column paper
 - `colorblind` with `paper-2col-subplot`: two small subplots inside one column of a two-column paper
+- `nature` with `paper-1col`: bar plot
 - `mono` with `paper-1col`: stacked bar plot
 - `warm` with `presentation`: presentation-scale line plot
+- all five themes, including `classic`: style gallery
 
 <img src="https://raw.githubusercontent.com/sudip-bhujel/acadplot/main/examples/presentation_style.png" width="500">
 
@@ -339,7 +339,7 @@ Example: a one-column figure for an IEEE S&P paper.
 ```python
 from acadplot import configure_plot_style, plot_line, save
 
-configure_plot_style(layout="paper-2col", font="times", theme="colorblind")
+configure_plot_style(layout="paper-2col", font="times")
 
 fig, _ = plot_line(
     [
@@ -509,10 +509,11 @@ print(available_fonts())
 # ("libertine", "inconsolata", "times", "helvetica", "computer-modern", "serif", "sans")
 ```
 
-The default `classic` cycle uses a muted publication palette inspired by Paul
-Tol's qualitative color schemes, so omitted colors are less saturated than
-Matplotlib defaults while remaining distinct on screen and paper. Use
-`theme="colorblind"` for an Okabe-Ito style accessible palette.
+The default `colorblind` theme uses the Okabe-Ito palette, which stays
+distinguishable for the most common forms of color blindness, in print, and on
+projectors. Use `theme="classic"` for a quieter, muted palette inspired by Paul
+Tol's qualitative schemes, `mono` for grayscale-only venues, and `warm` for
+slides.
 
 Use a temporary style override when needed:
 

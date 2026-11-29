@@ -99,7 +99,9 @@ def test_inconsolata_default_font_preset_updates_rcparams():
 def test_font_presets_resolve_to_shipped_fonts_without_tex():
     from matplotlib import font_manager
 
-    assert configure_plot_style()["latex"] is False
+    default = configure_plot_style()
+    assert default["latex"] is False
+    assert default["theme"] == "colorblind"
     for font in ("inconsolata", "libertine", "times", "helvetica", "computer-modern"):
         configure_plot_style(font=font)
         family = plt.rcParams["font.family"][0]

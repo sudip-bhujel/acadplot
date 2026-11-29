@@ -49,7 +49,7 @@ def save_example(
 
 
 def generate_line_example() -> None:
-    configure_plot_style(layout="paper-1col", theme="classic")
+    configure_plot_style(layout="paper-1col")
     fig, _ = plot_line(
         LINE_DATA,
         location="lower right",
@@ -63,7 +63,7 @@ def generate_line_example() -> None:
 
 
 def generate_subplot_example() -> None:
-    configure_plot_style(layout="paper-2col-subplot", theme="colorblind")
+    configure_plot_style(layout="paper-2col-subplot")
     fig, axes = plt.subplots(
         1,
         2,
@@ -109,7 +109,7 @@ def generate_bar_examples() -> None:
     )
     save_example(fig, "bar_plot")
 
-    configure_plot_style(layout="paper-2col", theme="colorblind")
+    configure_plot_style(layout="paper-2col")
     fig, _ = plot_grouped_bar(
         ["Dataset A", "Dataset B", "Dataset C"],
         [
@@ -140,7 +140,7 @@ def generate_bar_examples() -> None:
 
 def generate_pattern_bar_example() -> None:
     configure_plot_style(
-        layout="paper-1col", theme="colorblind", text_color="dark"
+        layout="paper-1col", text_color="dark"
     )
     fig, _ = plot_grouped_bar(
         ["Dataset A", "Dataset B", "Dataset C"],
@@ -175,7 +175,7 @@ def generate_presentation_example() -> None:
 
 
 def generate_monospace_example() -> None:
-    configure_plot_style(layout="paper-2col", theme="classic")
+    configure_plot_style(layout="paper-2col")
     fig, _ = plot_line(
         [
             ([1, 2, 3, 4, 5], [0.42, 0.55, 0.63, 0.68, 0.71], "circle", "Model"),
@@ -193,7 +193,7 @@ def generate_monospace_example() -> None:
 
 def generate_top_legend_example() -> None:
     configure_plot_style(
-        layout="paper-2col", theme="classic", legend_size=8.5
+        layout="paper-2col", legend_size=8.5
     )
     fig, _ = plot_line(
         LINE_DATA,
@@ -223,7 +223,6 @@ def generate_text_color_example() -> None:
     for ax, (text_color, title) in zip(axes, presets):
         configure_plot_style(
             layout="paper-2col-span",
-            theme="classic",
             text_color=text_color,
             tick_size=6.5,
             label_size=7.0,
@@ -250,7 +249,7 @@ def generate_text_color_example() -> None:
 
 
 def generate_scatter_example() -> None:
-    configure_plot_style(layout="paper-2col", theme="classic")
+    configure_plot_style(layout="paper-2col")
     fig, _ = plot_scatter(
         [
             (
@@ -275,7 +274,7 @@ def generate_scatter_example() -> None:
 
 
 def generate_errorbar_example() -> None:
-    configure_plot_style(layout="paper-2col", theme="colorblind")
+    configure_plot_style(layout="paper-2col")
     fig, _ = plot_errorbar(
         [
             (
@@ -316,7 +315,7 @@ def generate_box_example() -> None:
 
 
 def generate_heatmap_example() -> None:
-    configure_plot_style(layout="paper-2col", theme="classic")
+    configure_plot_style(layout="paper-2col")
     fig, _ = plot_heatmap(
         [
             [0.91, 0.06, 0.03],
@@ -334,7 +333,7 @@ def generate_heatmap_example() -> None:
 
 
 def generate_utility_example() -> None:
-    configure_plot_style(layout="paper-2col-span", theme="classic")
+    configure_plot_style(layout="paper-2col-span")
     fig, axes = plt.subplots(1, 2, figsize=(6.8, 2.5))
     x = [1, 2, 3, 4]
     axes[0].plot(x, [0.52, 0.61, 0.68, 0.73], marker="o", label="Model")
@@ -373,7 +372,7 @@ def generate_venue_gallery() -> None:
     # centered below.
     panels = []
     for venues, style in VENUE_STYLES:
-        configure_plot_style(layout="paper-2col", theme="classic", **style)
+        configure_plot_style(layout="paper-2col", **style)
         fig, ax = plt.subplots(figsize=figure_size(), dpi=300, layout="constrained")
         plot_line(
             [(x, y, label) for x, y, _, label in LINE_DATA[:2]],
@@ -398,7 +397,6 @@ def generate_venue_gallery() -> None:
 def generate_series_styles_example() -> None:
     configure_plot_style(
         layout="paper-2col-span",
-        theme="colorblind",
         series_styles={
             "Ours": {"color": "red", "marker": "circle"},
             "Baseline A": {"color": "blue", "marker": "square", "pattern": "diagonal"},
@@ -435,7 +433,7 @@ def generate_series_styles_example() -> None:
 
 def generate_venue_example() -> None:
     # Same code as the README's IEEE venue example.
-    configure_plot_style(layout="paper-2col", font="times", theme="colorblind")
+    configure_plot_style(layout="paper-2col", font="times")
     fig, _ = plot_line(
         [
             ([1, 2, 3, 4, 5], [76.0, 79.5, 82.0, 83.0, 84.0], "Ours"),

@@ -652,7 +652,7 @@ def _latex_available(font: str) -> bool:
     return True
 
 
-_CURRENT_STYLE = _build_style("paper-1col", "classic", "inconsolata", False)
+_CURRENT_STYLE = _build_style("paper-1col", "colorblind", "inconsolata", False)
 
 
 def available_layouts() -> tuple[str, ...]:
@@ -770,7 +770,7 @@ def _apply_rcparams(style: dict[str, object]) -> None:
 
 def configure_plot_style(
     layout: str = "paper-1col",
-    theme: str = "classic",
+    theme: str = "colorblind",
     font: str = "inconsolata",
     latex: LatexMode = False,
     font_size: float | None = None,
