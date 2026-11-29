@@ -48,9 +48,11 @@ The examples use the bundled fonts, so regenerating them needs no TeX installati
 
 ### Fonts and Series Styles
 
-The four font presets, rendered with the bundled fonts and no TeX:
+Each font preset with the venues it suits (see
+[Choosing a Style for Your Venue](#choosing-a-style-for-your-venue)),
+rendered with no TeX:
 
-<img src="https://raw.githubusercontent.com/sudip-bhujel/acadplot/main/examples/font_presets.png" width="500">
+<img src="https://raw.githubusercontent.com/sudip-bhujel/acadplot/main/examples/venue_gallery.png" width="600">
 
 `series_styles` keeps each method's color, marker, and hatch the same across
 plot types:
@@ -247,6 +249,7 @@ built-in math rendering.
 | `libertine` | ACM (`acmart`) body text | Libertinus Serif (bundled) | `libertine`, `newtxmath` |
 | `times` | IEEE and most ML conference templates | STIXGeneral (ships with Matplotlib) | `newtxtext`, `newtxmath` |
 | `helvetica` | journals that ask for sans-serif, such as Nature and Science | Arimo (bundled, Arial-compatible) | `helvet`, `mathastext` |
+| `computer-modern` | Springer LNCS, Elsevier, plain LaTeX | Computer Modern (ships with Matplotlib) | none (the LaTeX default) |
 
 ```python
 configure_plot_style(layout="paper-2col", theme="classic", font="times")
@@ -254,8 +257,9 @@ configure_plot_style(layout="paper-2col", theme="classic", font="times")
 
 Each preset sets tick numbers in its own text font. Inconsolata has no matching
 math font, so Greek letters and math symbols in labels (such as `$\alpha$`)
-still render in a serif math font. `serif` and `sans` remain as aliases of
-`times` and `helvetica`.
+still render in a serif math font. Matplotlib's Computer Modern has no bold
+face in the same family, so bold text such as panel labels renders in regular
+weight. `serif` and `sans` remain as aliases of `times` and `helvetica`.
 
 For two subplots inside one column of a two-column paper, let the layout drive
 the figure size:
@@ -279,6 +283,96 @@ axes[1].set_ylabel("")
 axes[1].tick_params(axis="y", left=False)
 fig.subplots_adjust(left=0.14, right=0.99, bottom=0.24, top=0.86, wspace=0.18)
 save(fig, "one_column_two_panel.pdf", tight_layout=False)
+```
+
+### Choosing a Style for Your Venue
+
+Match the figure font to the paper's body text and draw the figure at the width
+it will be printed, so point sizes in the PDF are the sizes readers see. Where a
+column is narrower than `paper-2col` (3.35 in), the table gives a `fig_size` to
+pass to each plot call.
+
+**Security conferences**
+
+| Venue | Template and body font | `font=` | One-column figure | Full-width figure |
+|---|---|---|---|---|
+| IEEE S&P | `IEEEtran`, Times | `"times"` | `paper-2col` (column 3.49 in) | `paper-2col-span` (7.14 in) |
+| USENIX Security | `usenix-2020-09`, Times | `"times"` | `paper-2col` (column 3.33 in) | `paper-2col-span` (7.0 in) |
+| ACM CCS | `acmart` `sigconf`, Libertine | `"libertine"` | `paper-2col` (column 3.33 in) | `paper-2col-span` (7.01 in) |
+| NDSS | IEEE conference template, Times | `"times"` | `paper-2col` (column 3.49 in) | `paper-2col-span` (7.14 in) |
+
+**Machine learning conferences**
+
+| Venue | Template and body font | `font=` | One-column figure | Full-width figure |
+|---|---|---|---|---|
+| NeurIPS | NeurIPS style, Times | `"times"` | single column | `paper-1col` (5.5 in) |
+| ICLR | ICLR style, Times | `"times"` | single column | `paper-1col` (5.5 in) |
+| ICML | ICML style, Times | `"times"` | `fig_size=(3.25, 2.1)` (column 3.25 in) | `fig_size=(6.7, 2.8)` (6.75 in) |
+| CVPR, ICCV | CVPR author kit, Times | `"times"` | `fig_size=(3.25, 2.1)` (column 3.28 in) | `paper-2col-span` (6.875 in) |
+| ECCV | Springer LNCS, Computer Modern | `"computer-modern"` | single column | `fig_size=(4.8, 2.8)` (4.8 in) |
+| ACL, EMNLP, NAACL | ACL style, Times | `"times"` | `fig_size=(3.0, 1.95)` (column 3.03 in) | `fig_size=(6.3, 2.6)` (6.3 in) |
+| AAAI | AAAI style, Times | `"times"` | `paper-2col` | `paper-2col-span` |
+| KDD | `acmart` `sigconf`, Libertine | `"libertine"` | `paper-2col` (column 3.33 in) | `paper-2col-span` (7.01 in) |
+
+**Journals and other venues**
+
+| Venue | Body font | `font=` | One-column figure | Full-width figure |
+|---|---|---|---|---|
+| IEEE Transactions | Times | `"times"` | `paper-2col` (column 3.49 in) | `paper-2col-span` (7.14 in) |
+| Nature, Science, Cell | journals ask for sans-serif figure text | `"helvetica"`; for Nature add `font_size=7` (5–7 pt) | `paper-2col` (Nature: 89 mm) | `paper-2col-span` (Nature: 183 mm) |
+| Springer LNCS, Elsevier `elsarticle`, plain LaTeX, theses | Computer Modern | `"computer-modern"` | single column | `fig_size=(4.8, 2.8)` (LNCS: 4.8 in) |
+| Slides | — | `"helvetica"` | — | `presentation` |
+
+On ACM venues, `font="inconsolata"` (the default) matches `acmart`'s code font
+if you prefer a code-style look. Templates and journal rules change, so check
+the current author guide. A few rules hold everywhere:
+
+- Include the PDF at its natural size, `\includegraphics{figure.pdf}` without a
+  `width=`, so text keeps the size AcadPlot set. Scaling a figure to fit also
+  scales its text.
+- Pass the same `fig_size=` to every plot call in a paper, or to
+  `plt.subplots(figsize=...)` for figures you build yourself.
+- `fig_size` changes only the canvas; text keeps the layout's font sizes.
+
+Example: a one-column figure for an IEEE S&P paper.
+
+```python
+from acadplot import configure_plot_style, plot_line, save
+
+configure_plot_style(layout="paper-2col", font="times", theme="colorblind")
+
+fig, _ = plot_line(
+    [
+        ([1, 2, 3, 4, 5], [76.0, 79.5, 82.0, 83.0, 84.0], "Ours"),
+        ([1, 2, 3, 4, 5], [74.0, 77.0, 79.0, 80.5, 81.5], "Baseline"),
+    ],
+    location="lower right",
+    label=("Training budget", "Accuracy (%)"),
+)
+save(fig, "accuracy.pdf")
+```
+
+```latex
+\begin{figure}
+  \centering
+  \includegraphics{accuracy.pdf}
+  \caption{Accuracy versus training budget.}
+\end{figure}
+```
+
+<img src="https://raw.githubusercontent.com/sudip-bhujel/acadplot/main/examples/venue_ieee.png" width="335">
+
+For other venues, change the style line and add `fig_size=` where the table
+lists one:
+
+```python
+configure_plot_style(layout="paper-2col", font="times")                   # IEEE S&P, USENIX, NDSS, AAAI
+configure_plot_style(layout="paper-2col", font="libertine")               # ACM CCS, KDD
+configure_plot_style(layout="paper-1col", font="times")                   # NeurIPS, ICLR
+configure_plot_style(layout="paper-2col", font="times")                   # ICML, CVPR: plot_line(..., fig_size=(3.25, 2.1))
+configure_plot_style(layout="paper-2col", font="times")                   # ACL, EMNLP: plot_line(..., fig_size=(3.0, 1.95))
+configure_plot_style(layout="paper-1col", font="computer-modern")         # ECCV, LNCS: plot_line(..., fig_size=(4.8, 2.8))
+configure_plot_style(layout="paper-2col", font="helvetica", font_size=7)  # Nature
 ```
 
 ### Consistent Series Styles
@@ -412,7 +506,7 @@ Available fonts:
 from acadplot import available_fonts
 
 print(available_fonts())
-# ("libertine", "inconsolata", "times", "helvetica", "serif", "sans")
+# ("libertine", "inconsolata", "times", "helvetica", "computer-modern", "serif", "sans")
 ```
 
 The default `classic` cycle uses a muted publication palette inspired by Paul

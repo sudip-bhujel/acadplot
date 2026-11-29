@@ -211,6 +211,8 @@ def generate_top_legend_example() -> None:
 
 
 def generate_text_color_example() -> None:
+    # Style before creating axes: text properties are fixed at creation.
+    configure_plot_style(layout="paper-2col-span")
     fig, axes = plt.subplots(1, 3, figsize=(6.8, 1.85), sharey=True)
     presets = [
         ("dark", "Preset: dark"),
@@ -356,12 +358,22 @@ def generate_utility_example() -> None:
     save_example(fig, "utility_panel")
 
 
-def generate_font_preset_example() -> None:
-    # Fonts resolve from global settings at draw time, so each preset is drawn
-    # as its own figure and the four images are tiled into one.
+VENUE_STYLES = [
+    ("IEEE S&P, USENIX, NeurIPS, ICML", {"font": "times"}),
+    ("ACM CCS, KDD", {"font": "libertine"}),
+    ("ACM, code-style look", {"font": "inconsolata"}),
+    ("ECCV, Springer LNCS, Elsevier", {"font": "computer-modern"}),
+    ("Nature, Science, Cell", {"font": "helvetica", "font_size": 7}),
+]
+
+
+def generate_venue_gallery() -> None:
+    # Fonts resolve from global settings at draw time, so each venue style is
+    # drawn as its own figure and the images are tiled: three on top, two
+    # centered below.
     panels = []
-    for font in ("inconsolata", "libertine", "times", "helvetica"):
-        configure_plot_style(layout="paper-2col", theme="classic", font=font)
+    for venues, style in VENUE_STYLES:
+        configure_plot_style(layout="paper-2col", theme="classic", **style)
         fig, ax = plt.subplots(figsize=figure_size(), dpi=300, layout="constrained")
         plot_line(
             [(x, y, label) for x, y, _, label in LINE_DATA[:2]],
@@ -370,12 +382,17 @@ def generate_font_preset_example() -> None:
             label=(r"Budget ($\times 10^3$)", "Accuracy (%)"),
             xticks=[1, 2, 3, 4, 5],
         )
-        ax.set_title(f'font="{font}"')
+        options = ", ".join(f"{key}={value!r}" for key, value in style.items())
+        ax.set_title(f"{venues}\n{options}".replace("'", '"'))
         fig.canvas.draw()
         panels.append(np.asarray(fig.canvas.buffer_rgba()))
         plt.close(fig)
-    grid = np.vstack([np.hstack(panels[:2]), np.hstack(panels[2:])])
-    plt.imsave(OUT / "font_presets.png", grid)
+    width = panels[0].shape[1]
+    left = np.full_like(panels[0][:, : width // 2], 255)
+    right = np.full_like(panels[0][:, : width - width // 2], 255)
+    top = np.hstack(panels[:3])
+    bottom = np.hstack([left, *panels[3:], right])
+    plt.imsave(OUT / "venue_gallery.png", np.vstack([top, bottom]))
 
 
 def generate_series_styles_example() -> None:
@@ -416,8 +433,24 @@ def generate_series_styles_example() -> None:
     save_example(fig, "series_styles")
 
 
+def generate_venue_example() -> None:
+    # Same code as the README's IEEE venue example.
+    configure_plot_style(layout="paper-2col", font="times", theme="colorblind")
+    fig, _ = plot_line(
+        [
+            ([1, 2, 3, 4, 5], [76.0, 79.5, 82.0, 83.0, 84.0], "Ours"),
+            ([1, 2, 3, 4, 5], [74.0, 77.0, 79.0, 80.5, 81.5], "Baseline"),
+        ],
+        location="lower right",
+        label=("Training budget", "Accuracy (%)"),
+    )
+    save_example(fig, "venue_ieee", pdf=True)
+
+
 def generate_style_gallery() -> None:
     themes = ["classic", "nature", "colorblind", "mono", "warm"]
+    # Style before creating axes: text properties are fixed at creation.
+    configure_plot_style(layout="paper-2col-span")
     fig, axes = plt.subplots(
         len(themes), 1, figsize=(6.8, 7.2), sharex=True, sharey=True
     )
@@ -453,8 +486,9 @@ def main() -> None:
     generate_box_example()
     generate_heatmap_example()
     generate_utility_example()
-    generate_font_preset_example()
+    generate_venue_gallery()
     generate_series_styles_example()
+    generate_venue_example()
     generate_style_gallery()
 
 

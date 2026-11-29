@@ -74,6 +74,8 @@ class FontPreset:
     latex_packages: tuple[str, ...]
     # Matplotlib mathtext set for $...$ without TeX; "custom" uses the preset font.
     mathtext_fontset: str = "custom"
+    # Format tick labels as math, for fonts without a Unicode minus sign.
+    mathtext_ticks: bool = False
 
 
 BASE_COLORS = {
@@ -422,6 +424,18 @@ FONTS = {
         ),
         latex_packages=("helvet.sty", "mathastext.sty"),
     ),
+    # Computer Modern ships with Matplotlib. cmr10 has no Unicode minus sign, so
+    # tick labels go through mathtext to get one.
+    "computer-modern": FontPreset(
+        family="serif",
+        serif=("cmr10", "DejaVu Serif"),
+        sans_serif=("cmss10", "DejaVu Sans"),
+        monospace=("cmtt10", "DejaVu Sans Mono"),
+        latex_preamble="",
+        latex_packages=(),
+        mathtext_fontset="cm",
+        mathtext_ticks=True,
+    ),
 }
 # Older preset names, kept so existing calls keep working.
 FONTS["serif"] = FONTS["times"]
@@ -707,6 +721,7 @@ def _apply_rcparams(style: dict[str, object]) -> None:
             "mathtext.rm": primary_font,
             "mathtext.it": f"{primary_font}:italic",
             "mathtext.bf": f"{primary_font}:bold",
+            "axes.formatter.use_mathtext": font.mathtext_ticks,
             "font.family": font.family,
             "font.serif": list(font.serif),
             "font.sans-serif": list(font.sans_serif),

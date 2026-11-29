@@ -100,7 +100,7 @@ def test_font_presets_resolve_to_shipped_fonts_without_tex():
     from matplotlib import font_manager
 
     assert configure_plot_style()["latex"] is False
-    for font in ("inconsolata", "libertine", "times", "helvetica"):
+    for font in ("inconsolata", "libertine", "times", "helvetica", "computer-modern"):
         configure_plot_style(font=font)
         family = plt.rcParams["font.family"][0]
         primary = plt.rcParams[f"font.{family}"][0]
