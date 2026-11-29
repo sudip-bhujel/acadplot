@@ -7,6 +7,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
@@ -355,6 +356,66 @@ def generate_utility_example() -> None:
     save_example(fig, "utility_panel")
 
 
+def generate_font_preset_example() -> None:
+    # Fonts resolve from global settings at draw time, so each preset is drawn
+    # as its own figure and the four images are tiled into one.
+    panels = []
+    for font in ("inconsolata", "libertine", "times", "helvetica"):
+        configure_plot_style(layout="paper-2col", theme="classic", font=font)
+        fig, ax = plt.subplots(figsize=figure_size(), dpi=300, layout="constrained")
+        plot_line(
+            [(x, y, label) for x, y, _, label in LINE_DATA[:2]],
+            "lower right",
+            ax=ax,
+            label=(r"Budget ($\times 10^3$)", "Accuracy (%)"),
+            xticks=[1, 2, 3, 4, 5],
+        )
+        ax.set_title(f'font="{font}"')
+        fig.canvas.draw()
+        panels.append(np.asarray(fig.canvas.buffer_rgba()))
+        plt.close(fig)
+    grid = np.vstack([np.hstack(panels[:2]), np.hstack(panels[2:])])
+    plt.imsave(OUT / "font_presets.png", grid)
+
+
+def generate_series_styles_example() -> None:
+    configure_plot_style(
+        layout="paper-2col-span",
+        theme="colorblind",
+        series_styles={
+            "Ours": {"color": "red", "marker": "circle"},
+            "Baseline A": {"color": "blue", "marker": "square", "pattern": "diagonal"},
+            "Baseline B": {"color": "gray", "marker": "triangle_up", "pattern": "dots"},
+        },
+    )
+    fig, axes = plt.subplots(1, 2, figsize=figure_size())
+    budget = [1, 2, 3, 4, 5]
+    plot_line(
+        [
+            (budget, [76.0, 79.5, 82.0, 83.0, 84.0], "Ours"),
+            (budget, [74.0, 77.0, 79.0, 80.5, 81.5], "Baseline A"),
+            (budget, [72.0, 74.5, 77.5, 78.5, 80.0], "Baseline B"),
+        ],
+        "lower right",
+        ax=axes[0],
+        label=("Training budget", "Accuracy (%)"),
+        xticks=budget,
+    )
+    plot_grouped_bar(
+        ["Dataset A", "Dataset B", "Dataset C"],
+        [
+            ([8.2, 6.9, 9.4], "Ours"),
+            ([6.1, 5.2, 7.0], "Baseline A"),
+            ([4.8, 4.4, 5.9], "Baseline B"),
+        ],
+        location=None,
+        ax=axes[1],
+        label=("Dataset", "Throughput (k/s)"),
+    )
+    panel_labels(axes)
+    save_example(fig, "series_styles")
+
+
 def generate_style_gallery() -> None:
     themes = ["classic", "nature", "colorblind", "mono", "warm"]
     fig, axes = plt.subplots(
@@ -392,6 +453,8 @@ def main() -> None:
     generate_box_example()
     generate_heatmap_example()
     generate_utility_example()
+    generate_font_preset_example()
+    generate_series_styles_example()
     generate_style_gallery()
 
 

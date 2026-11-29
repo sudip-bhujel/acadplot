@@ -46,6 +46,17 @@ The examples use the bundled fonts, so regenerating them needs no TeX installati
 
 <img src="https://raw.githubusercontent.com/sudip-bhujel/acadplot/main/examples/utility_panel.png" width="500">
 
+### Fonts and Series Styles
+
+The four font presets, rendered with the bundled fonts and no TeX:
+
+<img src="https://raw.githubusercontent.com/sudip-bhujel/acadplot/main/examples/font_presets.png" width="500">
+
+`series_styles` keeps each method's color, marker, and hatch the same across
+plot types:
+
+<img src="https://raw.githubusercontent.com/sudip-bhujel/acadplot/main/examples/series_styles.png" width="500">
+
 ### Style Coverage
 
 The examples cover all built-in themes and layout profiles:
