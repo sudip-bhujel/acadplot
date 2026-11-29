@@ -2,7 +2,7 @@
 
 A simple plotting tool using matplotlib for generating publication-quality plots and subplots for research papers.
 
-AcadPlot defaults to an academic Inconsolata-style setup with LaTeX rendering when available.
+AcadPlot defaults to an academic Inconsolata-style setup. It bundles its fonts and needs no TeX installation; LaTeX rendering is optional.
 
 ## Examples
 
@@ -12,7 +12,7 @@ Regenerate every example from source with:
 uv run python examples/generate_examples.py
 ```
 
-The committed examples use LaTeX Inconsolata; regeneration requires a TeX installation with the `zi4` package.
+The examples use the bundled fonts, so regenerating them needs no TeX installation.
 
 ### Core Figures
 
@@ -71,7 +71,7 @@ The examples cover all built-in themes and layout profiles:
 - 🎨 Pre-defined color schemes optimized for academic publications
 - 🖋️ Theme-controlled axis, tick, and legend colors for consistent figures
 - 🔷 Multiple marker styles for distinguishing data series
-- 📐 LaTeX support for mathematical notation
+- 📐 Math notation without TeX, with optional LaTeX rendering
 - 🔧 Customizable plot elements (ticks, grids, legends)
 - 📈 Line, bar, scatter, error-bar, box, and heatmap chart helpers
 - 💾 Publication-safe `save()` utility for PNG, PDF, and SVG output
@@ -105,6 +105,7 @@ pip install -e .
 
 - Python >= 3.12
 - matplotlib >= 3.10.8
+- No TeX installation needed (optional, for `latex=True`)
 
 ## Usage
 
@@ -220,15 +221,30 @@ Layout defaults:
 | `presentation` | `7.2 x 4.2 in` | large labels and heavier marks | slides and talks |
 
 `paper-2col-subplot` intentionally uses smaller tick labels than axis labels:
-`tick_size=4.8`, `legend_size=5.0`, `label_size=5.8`, and `title_size=5.8`.
+`tick_size=5.5`, `legend_size=5.5`, `label_size=5.8`, and `title_size=5.8`.
 This keeps dense two-panel figures legible without letting x/y tick labels
 dominate the plot area.
 
-Use `font="libertine"` when a serif academic style is preferred:
+Pick the font preset that matches the paper's body text. Every preset works
+without TeX or system fonts: AcadPlot bundles the font files (licenses in
+[`src/acadplot/fonts`](src/acadplot/fonts/README.md)) and uses Matplotlib's
+built-in math rendering.
+
+| Preset | Matches | Font used | LaTeX packages (`latex=True`) |
+|---|---|---|---|
+| `inconsolata` (default) | ACM's code font; a monospace look | Inconsolatazi4 (bundled) | `zi4`, `mathastext` |
+| `libertine` | ACM (`acmart`) body text | Libertinus Serif (bundled) | `libertine`, `newtxmath` |
+| `times` | IEEE and most ML conference templates | STIXGeneral (ships with Matplotlib) | `newtxtext`, `newtxmath` |
+| `helvetica` | journals that ask for sans-serif, such as Nature and Science | Arimo (bundled, Arial-compatible) | `helvet`, `mathastext` |
 
 ```python
-configure_plot_style(layout="paper-2col", theme="classic", font="libertine")
+configure_plot_style(layout="paper-2col", theme="classic", font="times")
 ```
+
+Each preset sets tick numbers in its own text font. Inconsolata has no matching
+math font, so Greek letters and math symbols in labels (such as `$\alpha$`)
+still render in a serif math font. `serif` and `sans` remain as aliases of
+`times` and `helvetica`.
 
 For two subplots inside one column of a two-column paper, let the layout drive
 the figure size:
@@ -253,6 +269,28 @@ axes[1].tick_params(axis="y", left=False)
 fig.subplots_adjust(left=0.14, right=0.99, bottom=0.24, top=0.86, wspace=0.18)
 save(fig, "one_column_two_panel.pdf", tight_layout=False)
 ```
+
+### Consistent Series Styles
+
+Give each method one color, marker, and bar pattern for the whole paper:
+
+```python
+configure_plot_style(
+    layout="paper-2col",
+    series_styles={
+        "Ours": {"color": "red", "marker": "circle"},
+        "Baseline": {"color": "gray", "marker": "square", "pattern": "diagonal"},
+    },
+)
+
+plot_line([(x, y_ours, "Ours"), (x, y_base, "Baseline")])
+plot_grouped_bar(datasets, [(acc_ours, "Ours"), (acc_base, "Baseline")])
+```
+
+A color, marker, or pattern written in the data tuple still wins, and a
+per-call `patterns=` argument beats a mapped pattern. Series without an entry
+use the theme palette and marker cycle as before. Theme color names such as
+`"red"` follow the active theme.
 
 ### Saving Figures
 
@@ -363,7 +401,7 @@ Available fonts:
 from acadplot import available_fonts
 
 print(available_fonts())
-# ("libertine", "inconsolata", "serif", "sans")
+# ("libertine", "inconsolata", "times", "helvetica", "serif", "sans")
 ```
 
 The default `classic` cycle uses a muted publication palette inspired by Paul
@@ -386,7 +424,10 @@ You can also override font size for one plot call:
 plot_line(data, location="upper left", font_size=10.5, fname="column_plot.pdf")
 ```
 
-LaTeX defaults to `latex="auto"`: it is used only when the local TeX installation and required font package are available. Pass `latex=True` to require it, or `latex=False` to turn it off:
+LaTeX rendering is off by default, so figures look the same on every machine.
+Pass `latex=True` to render text with a local TeX installation and the packages
+listed in the font table, or `latex="auto"` to use LaTeX only when those are
+available. With LaTeX on, escape `%` in labels as `\%`:
 
 ```python
 configure_plot_style(layout="paper-2col", latex=True)
@@ -793,9 +834,9 @@ markers = {
 
 Draw a single line with markers on the given axes.
 
-### `configure_plot_style(layout, theme, font, latex, font_size, label_size, tick_size, legend_size, title_size, scale, text_color)`
+### `configure_plot_style(layout, theme, font, latex, font_size, label_size, tick_size, legend_size, title_size, scale, text_color, series_styles)`
 
-Configure global plot style settings with LaTeX rendering. Layouts and themes
+Configure global plot style settings. Layouts and themes
 are composable. Each layout has its own default figure size and typography, but
 explicit `font_size`, `label_size`, `tick_size`, `legend_size`, and `title_size`
 arguments always override those defaults. Use `text_color` as a universal text

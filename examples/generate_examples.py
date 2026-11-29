@@ -48,11 +48,11 @@ def save_example(
 
 
 def generate_line_example() -> None:
-    configure_plot_style(layout="paper-1col", theme="classic", latex=True)
+    configure_plot_style(layout="paper-1col", theme="classic")
     fig, _ = plot_line(
         LINE_DATA,
         location="lower right",
-        label=("Training budget", r"Accuracy (\%)"),
+        label=("Training budget", "Accuracy (%)"),
         xticks=[1, 2, 3, 4, 5],
         yticks=range(72, 87, 2),
         ystart=71,
@@ -62,7 +62,7 @@ def generate_line_example() -> None:
 
 
 def generate_subplot_example() -> None:
-    configure_plot_style(layout="paper-2col-subplot", theme="colorblind", latex=True)
+    configure_plot_style(layout="paper-2col-subplot", theme="colorblind")
     fig, axes = plt.subplots(
         1,
         2,
@@ -74,7 +74,7 @@ def generate_subplot_example() -> None:
         LINE_DATA[:2],
         "lower right",
         ax=axes[0],
-        label=("Budget", r"Accuracy (\%)"),
+        label=("Budget", "Accuracy (%)"),
         xticks=[1, 2, 3, 4, 5],
         yticks=range(72, 87, 2),
         fname=None,
@@ -83,7 +83,7 @@ def generate_subplot_example() -> None:
         LINE_DATA[1:],
         "lower right",
         ax=axes[1],
-        label=("Budget", r"Accuracy (\%)"),
+        label=("Budget", "Accuracy (%)"),
         xticks=[1, 2, 3, 4, 5],
         yticks=range(72, 87, 2),
         fname=None,
@@ -95,7 +95,7 @@ def generate_subplot_example() -> None:
 
 
 def generate_bar_examples() -> None:
-    configure_plot_style(layout="paper-1col", theme="nature", latex=True)
+    configure_plot_style(layout="paper-1col", theme="nature")
     fig, _ = plot_bar(
         [
             ([0, 1, 2], [81.2, 84.4, 86.1], "Baseline"),
@@ -108,7 +108,7 @@ def generate_bar_examples() -> None:
     )
     save_example(fig, "bar_plot")
 
-    configure_plot_style(layout="paper-2col", theme="colorblind", latex=True)
+    configure_plot_style(layout="paper-2col", theme="colorblind")
     fig, _ = plot_grouped_bar(
         ["Dataset A", "Dataset B", "Dataset C"],
         [
@@ -121,7 +121,7 @@ def generate_bar_examples() -> None:
     )
     save_example(fig, "grouped_bar_plot")
 
-    configure_plot_style(layout="paper-1col", theme="mono", latex=True)
+    configure_plot_style(layout="paper-1col", theme="mono")
     fig, _ = plot_stacked_bar(
         ["Ablation 1", "Ablation 2", "Ablation 3"],
         [
@@ -139,7 +139,7 @@ def generate_bar_examples() -> None:
 
 def generate_pattern_bar_example() -> None:
     configure_plot_style(
-        layout="paper-1col", theme="colorblind", latex=True, text_color="dark"
+        layout="paper-1col", theme="colorblind", text_color="dark"
     )
     fig, _ = plot_grouped_bar(
         ["Dataset A", "Dataset B", "Dataset C"],
@@ -157,7 +157,7 @@ def generate_pattern_bar_example() -> None:
 
 
 def generate_presentation_example() -> None:
-    configure_plot_style(layout="presentation", theme="warm", latex=True)
+    configure_plot_style(layout="presentation", theme="warm")
     fig, _ = plot_line(
         [
             ([0, 1, 2, 3, 4], [54, 61, 67, 73, 79], "circle", "Model"),
@@ -174,7 +174,7 @@ def generate_presentation_example() -> None:
 
 
 def generate_monospace_example() -> None:
-    configure_plot_style(layout="paper-2col", theme="classic", latex=True)
+    configure_plot_style(layout="paper-2col", theme="classic")
     fig, _ = plot_line(
         [
             ([1, 2, 3, 4, 5], [0.42, 0.55, 0.63, 0.68, 0.71], "circle", "Model"),
@@ -192,12 +192,12 @@ def generate_monospace_example() -> None:
 
 def generate_top_legend_example() -> None:
     configure_plot_style(
-        layout="paper-2col", theme="classic", latex=True, legend_size=8.5
+        layout="paper-2col", theme="classic", legend_size=8.5
     )
     fig, _ = plot_line(
         LINE_DATA,
         location="lower center",
-        label=("Training budget", r"Accuracy (\%)"),
+        label=("Training budget", "Accuracy (%)"),
         xticks=[1, 2, 3, 4, 5],
         yticks=range(72, 87, 2),
         ystart=71,
@@ -221,7 +221,6 @@ def generate_text_color_example() -> None:
         configure_plot_style(
             layout="paper-2col-span",
             theme="classic",
-            latex=True,
             text_color=text_color,
             tick_size=6.5,
             label_size=7.0,
@@ -232,7 +231,7 @@ def generate_text_color_example() -> None:
             LINE_DATA[:2],
             "lower right",
             ax=ax,
-            label=("Budget", r"Accuracy (\%)"),
+            label=("Budget", "Accuracy (%)"),
             xticks=[1, 2, 3, 4, 5],
             yticks=range(74, 86, 4),
             grid="major-y",
@@ -248,7 +247,7 @@ def generate_text_color_example() -> None:
 
 
 def generate_scatter_example() -> None:
-    configure_plot_style(layout="paper-2col", theme="classic", latex=True)
+    configure_plot_style(layout="paper-2col", theme="classic")
     fig, _ = plot_scatter(
         [
             (
@@ -273,7 +272,7 @@ def generate_scatter_example() -> None:
 
 
 def generate_errorbar_example() -> None:
-    configure_plot_style(layout="paper-2col", theme="colorblind", latex=True)
+    configure_plot_style(layout="paper-2col", theme="colorblind")
     fig, _ = plot_errorbar(
         [
             (
@@ -292,7 +291,7 @@ def generate_errorbar_example() -> None:
             ),
         ],
         location="lower right",
-        label=("Data fraction", r"Accuracy (\%)"),
+        label=("Data fraction", "Accuracy (%)"),
         grid="major-y",
         fname=None,
     )
@@ -300,7 +299,7 @@ def generate_errorbar_example() -> None:
 
 
 def generate_box_example() -> None:
-    configure_plot_style(layout="paper-2col", theme="nature", latex=True)
+    configure_plot_style(layout="paper-2col", theme="nature")
     fig, _ = plot_box(
         [
             ([0.61, 0.65, 0.66, 0.67, 0.70, 0.72], "Baseline"),
@@ -314,7 +313,7 @@ def generate_box_example() -> None:
 
 
 def generate_heatmap_example() -> None:
-    configure_plot_style(layout="paper-2col", theme="classic", latex=True)
+    configure_plot_style(layout="paper-2col", theme="classic")
     fig, _ = plot_heatmap(
         [
             [0.91, 0.06, 0.03],
@@ -332,7 +331,7 @@ def generate_heatmap_example() -> None:
 
 
 def generate_utility_example() -> None:
-    configure_plot_style(layout="paper-2col-span", theme="classic", latex=True)
+    configure_plot_style(layout="paper-2col-span", theme="classic")
     fig, axes = plt.subplots(1, 2, figsize=(6.8, 2.5))
     x = [1, 2, 3, 4]
     axes[0].plot(x, [0.52, 0.61, 0.68, 0.73], marker="o", label="Model")
@@ -363,12 +362,12 @@ def generate_style_gallery() -> None:
     )
 
     for ax, theme in zip(axes, themes):
-        configure_plot_style(layout="paper-2col-span", theme=theme, latex=True)
+        configure_plot_style(layout="paper-2col-span", theme=theme)
         plot_line(
             LINE_DATA,
             "lower right",
             ax=ax,
-            label=("Budget", r"Accuracy (\%)"),
+            label=("Budget", "Accuracy (%)"),
             xticks=[1, 2, 3, 4, 5],
             yticks=range(72, 87, 4),
             fname=None,

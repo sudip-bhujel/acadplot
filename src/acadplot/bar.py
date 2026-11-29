@@ -1,6 +1,6 @@
 from typing import List, Optional, Sequence, Tuple
 
-from .draw import draw_bar, resolve_pattern_key, start_plot
+from .draw import draw_bar, resolve_pattern_key, series_defaults, start_plot
 from .styles import apply_axis_style, apply_grid
 from .utils import save, styled_legend
 
@@ -13,43 +13,46 @@ def _apply_bar_axis_style(ax, tick_size: float) -> None:
 
 def _parse_bar(bar):
     if len(bar) == 5:
-        x, y, color_key, pattern_key, bar_label = bar
-        return x, y, color_key, pattern_key, bar_label
-    if len(bar) == 4:
-        x, y, color_key, bar_label = bar
-        return x, y, color_key, None, bar_label
-    if len(bar) == 3:
-        x, y, bar_label = bar
-        return x, y, None, None, bar_label
-    raise ValueError("Bar entries must be (x, y, color, label) or (x, y, label).")
+        x, y, color_key, pattern_key, label = bar
+    elif len(bar) == 4:
+        x, y, color_key, label = bar
+        pattern_key = None
+    elif len(bar) == 3:
+        x, y, label = bar
+        color_key = pattern_key = None
+    else:
+        raise ValueError("Bar entries must be (x, y, color, label) or (x, y, label).")
+    return x, y, series_defaults(label, color_key)[0], pattern_key, label
 
 
 def _parse_series(series):
     if len(series) == 4:
         values, color_key, pattern_key, label = series
-        return values, color_key, pattern_key, label
-    if len(series) == 3:
+    elif len(series) == 3:
         values, color_key, label = series
-        return values, color_key, None, label
-    if len(series) == 2:
+        pattern_key = None
+    elif len(series) == 2:
         values, label = series
-        return values, None, None, label
-    raise ValueError(
-        "Series entries must be (values, label), (values, color, label), "
-        "or (values, color, pattern, label)."
-    )
+        color_key = pattern_key = None
+    else:
+        raise ValueError(
+            "Series entries must be (values, label), (values, color, label), "
+            "or (values, color, pattern, label)."
+        )
+    return values, series_defaults(label, color_key)[0], pattern_key, label
 
 
 def _resolve_pattern(patterns, index: int, label: str, explicit_pattern):
-    if explicit_pattern is not None:
-        return resolve_pattern_key(explicit_pattern)
-    if patterns is None:
-        return None
-    if isinstance(patterns, dict):
-        return resolve_pattern_key(patterns.get(label))
-    if not patterns:
-        return None
-    return resolve_pattern_key(patterns[index % len(patterns)])
+    """Tuple pattern, else the per-call ``patterns``, else ``series_styles``."""
+    pattern = explicit_pattern
+    if pattern is None and patterns:
+        if isinstance(patterns, dict):
+            pattern = patterns.get(label)
+        else:
+            pattern = patterns[index % len(patterns)]
+    if pattern is None:
+        pattern = series_defaults(label)[2]
+    return resolve_pattern_key(pattern)
 
 
 def plot_bar(

@@ -3,8 +3,8 @@ name = "acadplot"
 version = "0.1.2"
 description = "A simple plotting tool using matplotlib for generating plots and subplots for research papers."
 readme = "README.md"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "MIT AND OFL-1.1 AND Apache-2.0"
+license-files = ["LICENSE", "src/acadplot/fonts/LICENSE-*.txt"]
 authors = [
     { name = "Sudip Bhujel", email = "code@sudipbhujel.com.np" }
 ]

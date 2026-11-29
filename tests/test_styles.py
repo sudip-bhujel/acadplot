@@ -46,7 +46,7 @@ def test_configure_plot_style_updates_rcparams():
     assert style["font"] == "inconsolata"
     assert style["font_family"] == "monospace"
     assert plt.rcParams["text.usetex"] is False
-    assert plt.rcParams["font.monospace"][0] == "Inconsolata"
+    assert plt.rcParams["font.monospace"][0] == "Inconsolatazi4"
     assert plt.rcParams["axes.labelcolor"] == style["axis_label_color"]
     assert plt.rcParams["xtick.color"] == style["tick_color"]
     assert plt.rcParams["legend.labelcolor"] == style["legend_text_color"]
@@ -93,7 +93,23 @@ def test_inconsolata_default_font_preset_updates_rcparams():
     assert style["font"] == "inconsolata"
     assert style["font_family"] == "monospace"
     assert plt.rcParams["font.family"][0] == "monospace"
-    assert plt.rcParams["font.monospace"][0] == "Inconsolata"
+    assert plt.rcParams["font.monospace"][0] == "Inconsolatazi4"
+
+
+def test_font_presets_resolve_to_shipped_fonts_without_tex():
+    from matplotlib import font_manager
+
+    assert configure_plot_style()["latex"] is False
+    for font in ("inconsolata", "libertine", "times", "helvetica"):
+        configure_plot_style(font=font)
+        family = plt.rcParams["font.family"][0]
+        primary = plt.rcParams[f"font.{family}"][0]
+        for weight in ("normal", "bold"):
+            path = font_manager.findfont(
+                font_manager.FontProperties(family=primary, weight=weight),
+                fallback_to_default=False,
+            )
+            assert "DejaVu" not in path, (font, weight, path)
 
 
 def test_configure_plot_style_accepts_font_size_override():
@@ -409,6 +425,47 @@ def test_location_none_hides_legend_and_markers_are_optional():
         assert "(categories, series, location)" in str(error)
     else:
         raise AssertionError("old grouped-bar call shape should raise TypeError")
+
+
+def test_series_styles_keep_methods_consistent():
+    configure_plot_style(
+        layout="paper-1col",
+        theme="classic",
+        latex=False,
+        series_styles={
+            "Ours": {"color": "#123456", "marker": "diamond", "pattern": "dots"}
+        },
+    )
+    palette = get_current_style()["palette"]
+
+    fig, ax = plot_line([([0, 1], [2, 3], "Ours"), ([0, 1], [1, 2], "Other")])
+    ours, other = ax.get_lines()
+    assert (ours.get_color(), ours.get_marker()) == ("#123456", "D")
+    assert (other.get_color(), other.get_marker()) == (palette[0], "s")
+    plt.close(fig)
+
+    fig, ax = plot_line([([0, 1], [1, 2], "#654321", "circle", "Ours")])
+    assert ax.get_lines()[0].get_color() == "#654321"
+    plt.close(fig)
+
+    fig, ax = plot_grouped_bar(["G1"], [([1.0], "Ours")])
+    assert ax.patches[0].get_hatch() == "..."
+    assert ax.patches[0].get_facecolor()[:3] == to_rgba("#123456")[:3]
+    plt.close(fig)
+
+    fig, ax = plot_grouped_bar(["G1"], [([1.0], "Ours")], patterns=["diagonal"])
+    assert ax.patches[0].get_hatch() == "///"
+    plt.close(fig)
+
+    with use_style(theme="nature"):
+        assert "Ours" in get_current_style()["series_styles"]
+
+    try:
+        configure_plot_style(latex=False, series_styles={"Ours": {"colour": "red"}})
+    except ValueError as error:
+        assert "colour" in str(error)
+    else:
+        raise AssertionError("unknown series_styles keys should raise")
 
 
 def test_default_save_uses_tight_bbox_without_padding():

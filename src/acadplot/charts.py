@@ -6,10 +6,11 @@ from matplotlib.colors import to_rgba
 from matplotlib.patches import Patch
 
 from .draw import (
-    cycle_marker,
+    fill_color_marker,
     parse_xy_series,
     resolve_color_key,
     resolve_marker_key,
+    series_defaults,
     start_plot,
 )
 from .styles import apply_axis_style, apply_grid
@@ -18,27 +19,31 @@ from .utils import new_alpha, save, styled_legend
 
 def _parse_errorbar_series(series, index: int):
     if len(series) == 6:
-        return series
-    if len(series) == 5:
-        x, y, yerr, marker_key, series_label = series
-        return x, y, yerr, None, marker_key, series_label
-    if len(series) == 4:
-        x, y, yerr, series_label = series
-        return x, y, yerr, None, cycle_marker(index), series_label
-    raise ValueError(
-        "Errorbar entries must be (x, y, yerr, label), (x, y, yerr, marker, label), "
-        "or (x, y, yerr, color, marker, label)."
-    )
+        x, y, yerr, color_key, marker_key, label = series
+    elif len(series) == 5:
+        x, y, yerr, marker_key, label = series
+        color_key = None
+    elif len(series) == 4:
+        x, y, yerr, label = series
+        color_key = marker_key = None
+    else:
+        raise ValueError(
+            "Errorbar entries must be (x, y, yerr, label), (x, y, yerr, marker, label), "
+            "or (x, y, yerr, color, marker, label)."
+        )
+    color_key, marker_key = fill_color_marker(label, color_key, marker_key, index)
+    return x, y, yerr, color_key, marker_key, label
 
 
 def _parse_box_group(group):
     if len(group) == 3:
-        values, color_key, group_label = group
-        return values, color_key, group_label
-    if len(group) == 2:
-        values, group_label = group
-        return values, None, group_label
-    raise ValueError("Box groups must be (values, color, label) or (values, label).")
+        values, color_key, label = group
+    elif len(group) == 2:
+        values, label = group
+        color_key = None
+    else:
+        raise ValueError("Box groups must be (values, color, label) or (values, label).")
+    return values, series_defaults(label, color_key)[0], label
 
 
 def plot_scatter(

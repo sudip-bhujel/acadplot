@@ -57,20 +57,39 @@ def cycle_marker(index: int) -> str:
     return _CYCLE_MARKERS[index % len(_CYCLE_MARKERS)]
 
 
+def series_defaults(label, color_key=None, marker_key=None, pattern_key=None):
+    """Fill omitted color, marker, and pattern from ``series_styles`` for ``label``."""
+    entry = get_current_style()["series_styles"].get(label, {})
+    return (
+        entry.get("color") if color_key is None else color_key,
+        entry.get("marker") if marker_key is None else marker_key,
+        entry.get("pattern") if pattern_key is None else pattern_key,
+    )
+
+
+def fill_color_marker(label, color_key, marker_key, index: int):
+    """Explicit value, else ``series_styles``, else palette (None) and marker cycle."""
+    color_key, marker_key, _ = series_defaults(label, color_key, marker_key)
+    return color_key, cycle_marker(index) if marker_key is None else marker_key
+
+
 def parse_xy_series(series, index: int):
     """Normalize (x, y, [color], [marker], label) to (x, y, color, marker, label)."""
     if len(series) == 5:
-        return series
-    if len(series) == 4:
+        x, y, color_key, marker_key, label = series
+    elif len(series) == 4:
         x, y, marker_key, label = series
-        return x, y, None, marker_key, label
-    if len(series) == 3:
+        color_key = None
+    elif len(series) == 3:
         x, y, label = series
-        return x, y, None, cycle_marker(index), label
-    raise ValueError(
-        "Series entries must be (x, y, label), (x, y, marker, label), "
-        "or (x, y, color, marker, label)."
-    )
+        color_key = marker_key = None
+    else:
+        raise ValueError(
+            "Series entries must be (x, y, label), (x, y, marker, label), "
+            "or (x, y, color, marker, label)."
+        )
+    color_key, marker_key = fill_color_marker(label, color_key, marker_key, index)
+    return x, y, color_key, marker_key, label
 
 
 def resolve_text_sizes(style, font_size, label_size, tick_size, legend_size):

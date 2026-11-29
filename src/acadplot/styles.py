@@ -4,12 +4,19 @@ from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 import shutil
 import subprocess
 from typing import Iterator, Literal
 
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 from matplotlib.colors import is_color_like, to_hex
+
+# Bundled fonts (see fonts/README.md) make every preset work without TeX or
+# system fonts.
+for _font_path in sorted((Path(__file__).parent / "fonts").glob("*.[ot]tf")):
+    font_manager.fontManager.addfont(str(_font_path))
 
 
 GridPreset = Literal["major-y", "major", "major-minor", "none"]
@@ -65,6 +72,8 @@ class FontPreset:
     monospace: tuple[str, ...]
     latex_preamble: str
     latex_packages: tuple[str, ...]
+    # Matplotlib mathtext set for $...$ without TeX; "custom" uses the preset font.
+    mathtext_fontset: str = "custom"
 
 
 BASE_COLORS = {
@@ -108,7 +117,7 @@ LAYOUTS = {
         bar_alpha=0.86,
         bar_edge_width=0.65,
         legend_frameon=True,
-        legend_framealpha=0.6,
+        legend_framealpha=0.9,
         legend_frame_linewidth=0.2,
         line_grid="major",
         bar_grid="major-y",
@@ -129,7 +138,7 @@ LAYOUTS = {
         bar_alpha=0.88,
         bar_edge_width=0.75,
         legend_frameon=True,
-        legend_framealpha=0.6,
+        legend_framealpha=0.9,
         legend_frame_linewidth=0.2,
         line_grid="major",
         bar_grid="major-y",
@@ -150,13 +159,13 @@ LAYOUTS = {
         bar_alpha=0.86,
         bar_edge_width=0.5,
         legend_frameon=True,
-        legend_framealpha=0.6,
+        legend_framealpha=0.9,
         legend_frame_linewidth=0.16,
         line_grid="major-y",
         bar_grid="major-y",
         label_size=5.8,
-        tick_size=4.8,
-        legend_size=5.0,
+        tick_size=5.5,
+        legend_size=5.5,
         title_size=5.8,
     ),
     "paper-2col-span": LayoutProfile(
@@ -175,7 +184,7 @@ LAYOUTS = {
         bar_alpha=0.88,
         bar_edge_width=0.7,
         legend_frameon=True,
-        legend_framealpha=0.6,
+        legend_framealpha=0.9,
         legend_frame_linewidth=0.2,
         line_grid="major",
         bar_grid="major-y",
@@ -196,7 +205,7 @@ LAYOUTS = {
         bar_alpha=0.9,
         bar_edge_width=0.9,
         legend_frameon=True,
-        legend_framealpha=0.65,
+        legend_framealpha=0.9,
         legend_frame_linewidth=0.25,
         line_grid="major",
         bar_grid="major-y",
@@ -371,37 +380,52 @@ THEMES = {
 FONTS = {
     "libertine": FontPreset(
         family="serif",
-        serif=("Linux Libertine O", "Libertinus Serif", "Libertine", "DejaVu Serif"),
+        serif=("Libertinus Serif", "Linux Libertine O", "DejaVu Serif"),
         sans_serif=("DejaVu Sans",),
         monospace=("DejaVu Sans Mono", "Courier New", "Courier"),
         latex_preamble=r"\usepackage{libertine}\usepackage[libertine]{newtxmath}",
         latex_packages=("libertine.sty", "newtxmath.sty"),
     ),
+    # mathastext typesets math digits in the text font, so tick numbers
+    # (which Matplotlib writes as math) match the labels.
     "inconsolata": FontPreset(
         family="monospace",
         serif=("DejaVu Serif",),
         sans_serif=("DejaVu Sans",),
-        monospace=("Inconsolata", "DejaVu Sans Mono", "Courier New", "Courier"),
-        latex_preamble=r"\usepackage[varqu]{zi4}",
-        latex_packages=("zi4.sty",),
+        monospace=("Inconsolatazi4", "DejaVu Sans Mono", "Courier New", "Courier"),
+        latex_preamble=(
+            r"\usepackage[varqu]{zi4}\renewcommand{\familydefault}{\ttdefault}"
+            r"\usepackage{mathastext}"
+        ),
+        latex_packages=("zi4.sty", "mathastext.sty"),
     ),
-    "serif": FontPreset(
+    # STIXGeneral (Times-like) ships with Matplotlib. Plain "Times" is left out
+    # of the list: under LaTeX, Matplotlib would map it to mathptmx, which
+    # clashes with newtxmath.
+    "times": FontPreset(
         family="serif",
-        serif=("DejaVu Serif", "Times New Roman", "Times"),
+        serif=("STIXGeneral", "Times New Roman", "DejaVu Serif"),
         sans_serif=("DejaVu Sans",),
         monospace=("DejaVu Sans Mono", "Courier New", "Courier"),
-        latex_preamble="",
-        latex_packages=(),
+        latex_preamble=r"\usepackage{newtxtext}\usepackage{newtxmath}",
+        latex_packages=("newtxtext.sty", "newtxmath.sty"),
+        mathtext_fontset="stix",
     ),
-    "sans": FontPreset(
+    "helvetica": FontPreset(
         family="sans-serif",
         serif=("DejaVu Serif",),
-        sans_serif=("DejaVu Sans", "Arial", "Helvetica"),
+        sans_serif=("Arimo", "Arial", "Helvetica", "DejaVu Sans"),
         monospace=("DejaVu Sans Mono", "Courier New", "Courier"),
-        latex_preamble=r"\usepackage{sansmath}",
-        latex_packages=("sansmath.sty",),
+        latex_preamble=(
+            r"\usepackage{helvet}\renewcommand{\familydefault}{\sfdefault}"
+            r"\usepackage[italic]{mathastext}"
+        ),
+        latex_packages=("helvet.sty", "mathastext.sty"),
     ),
 }
+# Older preset names, kept so existing calls keep working.
+FONTS["serif"] = FONTS["times"]
+FONTS["sans"] = FONTS["helvetica"]
 
 
 _VALID_GRIDS = {"major-y", "major", "major-minor", "none"}
@@ -433,6 +457,7 @@ def _build_style(
     title_size: float | None = None,
     scale: float = 1.0,
     text_color: str | None = None,
+    series_styles: dict[str, dict[str, object]] | None = None,
 ) -> dict[str, object]:
     if layout not in LAYOUTS:
         raise ValueError(
@@ -537,7 +562,24 @@ def _build_style(
         "text_color": resolved_text_color,
         "text_color_override": text_color,
         "title_color": resolved_title_color,
+        "series_styles": _resolve_series_styles(series_styles),
     }
+
+
+_SERIES_STYLE_KEYS = {"color", "marker", "pattern"}
+
+
+def _resolve_series_styles(series_styles) -> dict[str, dict[str, object]]:
+    resolved = {}
+    for label, entry in (series_styles or {}).items():
+        unknown = set(entry) - _SERIES_STYLE_KEYS
+        if unknown:
+            raise ValueError(
+                f"series_styles[{label!r}] has unknown keys {sorted(unknown)}; "
+                "use color, marker, or pattern."
+            )
+        resolved[label] = dict(entry)
+    return resolved
 
 
 def _resolve_size(name: str, size: float | None, default: float) -> float:
@@ -596,7 +638,7 @@ def _latex_available(font: str) -> bool:
     return True
 
 
-_CURRENT_STYLE = _build_style("paper-1col", "classic", "inconsolata", "auto")
+_CURRENT_STYLE = _build_style("paper-1col", "classic", "inconsolata", False)
 
 
 def available_layouts() -> tuple[str, ...]:
@@ -652,10 +694,19 @@ def _apply_rcparams(style: dict[str, object]) -> None:
     axis_color = str(style["axis_color"])
     axis_label_color = str(style["axis_label_color"])
     tick_color = str(style["tick_color"])
+    primary_font = {
+        "serif": font.serif,
+        "sans-serif": font.sans_serif,
+        "monospace": font.monospace,
+    }[font.family][0]
 
     plt.rcParams.update(
         {
             "text.usetex": bool(style["latex"]),
+            "mathtext.fontset": font.mathtext_fontset,
+            "mathtext.rm": primary_font,
+            "mathtext.it": f"{primary_font}:italic",
+            "mathtext.bf": f"{primary_font}:bold",
             "font.family": font.family,
             "font.serif": list(font.serif),
             "font.sans-serif": list(font.sans_serif),
@@ -706,7 +757,7 @@ def configure_plot_style(
     layout: str = "paper-1col",
     theme: str = "classic",
     font: str = "inconsolata",
-    latex: LatexMode = "auto",
+    latex: LatexMode = False,
     font_size: float | None = None,
     label_size: float | None = None,
     tick_size: float | None = None,
@@ -714,12 +765,17 @@ def configure_plot_style(
     title_size: float | None = None,
     scale: float = 1.0,
     text_color: str | None = None,
+    series_styles: dict[str, dict[str, object]] | None = None,
 ) -> dict[str, object]:
     """
     Configure global AcadPlot style settings.
 
     Declare this once near the top of a script to set publication layout,
     theme colours, font family, and Matplotlib rendering defaults.
+
+    ``series_styles`` maps a series label to ``{"color", "marker", "pattern"}``
+    so a method looks the same in every figure. A color, marker, or pattern
+    given in the data tuple still wins; unmapped series use the theme cycle.
     """
     global _CURRENT_STYLE
 
@@ -735,6 +791,7 @@ def configure_plot_style(
         title_size=title_size,
         scale=scale,
         text_color=text_color,
+        series_styles=series_styles,
     )
     _apply_rcparams(_CURRENT_STYLE)
     _sync_public_colors(_CURRENT_STYLE)
@@ -754,6 +811,7 @@ def use_style(
     title_size: float | None = None,
     scale: float | None = None,
     text_color: str | None = None,
+    series_styles: dict[str, dict[str, object]] | None = None,
 ) -> Iterator[dict[str, object]]:
     """Temporarily apply an AcadPlot style inside a ``with`` block."""
     global _CURRENT_STYLE
@@ -793,6 +851,11 @@ def use_style(
             title_size=resolved_title_size,
             scale=resolved_scale,
             text_color=resolved_text_color,
+            series_styles=(
+                previous_style["series_styles"]
+                if series_styles is None
+                else series_styles
+            ),
         )
     finally:
         _CURRENT_STYLE = previous_style
