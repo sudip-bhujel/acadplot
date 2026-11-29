@@ -110,10 +110,10 @@ def generate_bar_examples() -> None:
 
     configure_plot_style(layout="paper-2col", theme="colorblind", latex=True)
     fig, _ = plot_grouped_bar(
+        ["Dataset A", "Dataset B", "Dataset C"],
         [
-            ("Dataset A", [(81.2, "Baseline"), (83.5, "AcadPlot")]),
-            ("Dataset B", [(84.4, "Baseline"), (86.2, "AcadPlot")]),
-            ("Dataset C", [(86.1, "Baseline"), (88.0, "AcadPlot")]),
+            ([81.2, 84.4, 86.1], "Baseline"),
+            ([83.5, 86.2, 88.0], "AcadPlot"),
         ],
         location="upper left",
         label=("Dataset", "Score"),
@@ -142,10 +142,10 @@ def generate_pattern_bar_example() -> None:
         layout="paper-1col", theme="colorblind", latex=True, text_color="dark"
     )
     fig, _ = plot_grouped_bar(
+        ["Dataset A", "Dataset B", "Dataset C"],
         [
-            ("Dataset A", [(81.2, "Baseline"), (83.5, "AcadPlot")]),
-            ("Dataset B", [(84.4, "Baseline"), (86.2, "AcadPlot")]),
-            ("Dataset C", [(86.1, "Baseline"), (88.0, "AcadPlot")]),
+            ([81.2, 84.4, 86.1], "Baseline"),
+            ([83.5, 86.2, 88.0], "AcadPlot"),
         ],
         location="upper left",
         label=("Dataset", "Score"),

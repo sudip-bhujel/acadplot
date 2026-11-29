@@ -401,6 +401,7 @@ configure_plot_style(layout="paper-1col", theme="classic")
 
 # Define your data: (x_values, y_values, marker, label)
 # Colors are optional; omitted colors use the active professional theme palette.
+# Markers are optional too: (x_values, y_values, label) cycles distinct filled markers.
 data = [
     ([10, 20, 30, 40, 50], [5, 10, 15, 20, 25], "x_filled", "Method A"),
     ([10, 20, 30, 40, 50], [6, 11, 14, 18, 22], "square", "Method B"),
@@ -484,13 +485,9 @@ data = [
 
 fig, axes = plt.subplots(1, 2, figsize=(6, 2))
 
-# Plot on each subplot
-plot_line(data, "upper left", ax=axes[0], fname=None)
-plot_line(data, "upper right", ax=axes[1], fname=None)
-
-# Remove individual legends
-axes[0].get_legend().remove()
-axes[1].get_legend().remove()
+# Plot on each subplot without per-panel legends
+plot_line(data, location=None, ax=axes[0])
+plot_line(data, location=None, ax=axes[1])
 
 # Get handles and labels from one subplot
 handles, labels = axes[0].get_legend_handles_labels()
@@ -544,14 +541,15 @@ from acadplot import plot_grouped_bar, configure_plot_style
 
 configure_plot_style()
 
-grouped_data = [
-    ("Dataset A", [(10, "Train"), (8, "Val")]),
-    ("Dataset B", [(15, "Train"), (12, "Val")]),
-    ("Dataset C", [(12, "Train"), (14, "Val")]),
+categories = ["Dataset A", "Dataset B", "Dataset C"]
+series = [
+    ([10, 15, 12], "Train"),
+    ([8, 12, 14], "Val"),
 ]
 
 plot_grouped_bar(
-    grouped_data,
+    categories,
+    series,
     location="upper left",
     label=("X-axis Label", "Y-axis Label"),
     fname="grouped_bar.pdf",
@@ -574,10 +572,10 @@ print(available_patterns())
 configure_plot_style(layout="paper-1col", theme="colorblind", text_color="dark")
 
 plot_grouped_bar(
+    ["Dataset A", "Dataset B", "Dataset C"],
     [
-        ("Dataset A", [(81.2, "Baseline"), (83.5, "AcadPlot")]),
-        ("Dataset B", [(84.4, "Baseline"), (86.2, "AcadPlot")]),
-        ("Dataset C", [(86.1, "Baseline"), (88.0, "AcadPlot")]),
+        ([81.2, 84.4, 86.1], "Baseline"),
+        ([83.5, 86.2, 88.0], "AcadPlot"),
     ],
     location="upper left",
     label=("Dataset", "Score"),
@@ -778,8 +776,8 @@ markers = {
 
 **Parameters:**
 
-- `lines` (List[Tuple]): List of lines to plot, each defined by `(x_values, y_values, marker, label)` or `(x_values, y_values, color, marker, label)`
-- `location` (str): Location of the legend (e.g., "upper left", "lower right")
+- `lines` (List[Tuple]): List of lines to plot, each defined by `(x_values, y_values, label)`, `(x_values, y_values, marker, label)`, or `(x_values, y_values, color, marker, label)`
+- `location` (str | None): Location of the legend (e.g., "upper left", "lower right"). Default: `"best"`. Pass `None` for no legend; this works the same in every plot function
 - `fig_size` (Tuple[float, float]): Figure size (width, height) in inches. Defaults to the active layout profile
 - `label` (Tuple[str, str]): Labels for x and y axes. Default: `None` (no labels)
 - `ax` (Optional[plt.Axes]): Axes to plot on. Creates new if None

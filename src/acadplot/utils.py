@@ -186,7 +186,7 @@ def _legend_location(location: str, legend_outside: bool | str) -> dict[str, obj
 
 def styled_legend(
     ax,
-    location: str = "best",
+    location: str | None = "best",
     *,
     legend_size: float | None = None,
     ncols: int = 1,
@@ -195,11 +195,17 @@ def styled_legend(
     handles=None,
     labels=None,
 ):
-    """Create a legend using the active AcadPlot style."""
+    """Create a legend using the active AcadPlot style.
+
+    Returns None and draws nothing when ``location`` is None and
+    ``legend_outside`` is off.
+    """
     from .styles import apply_legend_style, get_current_style
 
+    if location is None and not legend_outside:
+        return None
     style = get_current_style()
-    kwargs = _legend_location(location, legend_outside)
+    kwargs = _legend_location(location or "best", legend_outside)
     legend = ax.legend(
         handles=handles,
         labels=labels,

@@ -5,70 +5,29 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import to_rgba
 from matplotlib.patches import Patch
 
-from .draw import resolve_color_key
-from .styles import apply_axis_style, apply_grid, get_current_style
-from .utils import markers, new_alpha, save, styled_legend
+from .draw import (
+    cycle_marker,
+    parse_xy_series,
+    resolve_color_key,
+    resolve_marker_key,
+    start_plot,
+)
+from .styles import apply_axis_style, apply_grid
+from .utils import new_alpha, save, styled_legend
 
 
-def _prepare_axes(ax, fig_size):
-    if ax is None:
-        return plt.subplots(figsize=fig_size)
-    return ax.figure, ax
-
-
-def _resolve_marker(marker_key: str | int):
-    if isinstance(marker_key, int):
-        return list(markers.values())[marker_key]
-    return markers[marker_key]
-
-
-def _resolve_text_sizes(style, font_size, label_size, tick_size, legend_size):
-    font_size_override = font_size
-    if font_size is None:
-        font_size = float(style["font_size"])
-    if label_size is None:
-        label_size = (
-            font_size_override
-            if font_size_override is not None
-            else float(style["label_size"])
-        )
-    if tick_size is None:
-        tick_size = (
-            font_size_override
-            if font_size_override is not None
-            else float(style["tick_size"])
-        )
-    if legend_size is None:
-        legend_size = (
-            font_size_override
-            if font_size_override is not None
-            else float(style["legend_size"])
-        )
-    return font_size, label_size, tick_size, legend_size
-
-
-def _parse_xy_marker_series(series):
-    if len(series) == 5:
-        x, y, color_key, marker_key, series_label = series
-        return x, y, color_key, marker_key, series_label
-    if len(series) == 4:
-        x, y, marker_key, series_label = series
-        return x, y, None, marker_key, series_label
-    raise ValueError(
-        "Series entries must be (x, y, color, marker, label) or (x, y, marker, label)."
-    )
-
-
-def _parse_errorbar_series(series):
+def _parse_errorbar_series(series, index: int):
     if len(series) == 6:
-        x, y, yerr, color_key, marker_key, series_label = series
-        return x, y, yerr, color_key, marker_key, series_label
+        return series
     if len(series) == 5:
         x, y, yerr, marker_key, series_label = series
         return x, y, yerr, None, marker_key, series_label
+    if len(series) == 4:
+        x, y, yerr, series_label = series
+        return x, y, yerr, None, cycle_marker(index), series_label
     raise ValueError(
-        "Errorbar entries must be (x, y, yerr, color, marker, label) or "
-        "(x, y, yerr, marker, label)."
+        "Errorbar entries must be (x, y, yerr, label), (x, y, yerr, marker, label), "
+        "or (x, y, yerr, color, marker, label)."
     )
 
 
@@ -82,27 +41,9 @@ def _parse_box_group(group):
     raise ValueError("Box groups must be (values, color, label) or (values, label).")
 
 
-def _add_legend(
-    ax,
-    location: str,
-    legend_size: float,
-    ncols: int,
-    columnspacing: float,
-    legend_outside: bool | str,
-):
-    return styled_legend(
-        ax,
-        location,
-        legend_size=legend_size,
-        ncols=ncols,
-        columnspacing=columnspacing,
-        legend_outside=legend_outside,
-    )
-
-
 def plot_scatter(
     series: List[Tuple],
-    location: str = "best",
+    location: Optional[str] = "best",
     fig_size: Optional[Tuple[float, float]] = None,
     label: Optional[Tuple[str, str]] = None,
     ax=None,
@@ -117,32 +58,24 @@ def plot_scatter(
     fname: Optional[str] = None,
     legend_outside: bool | str = False,
 ):
-    """Plot one or more scatter series."""
-    style = get_current_style()
-    if fig_size is None:
-        fig_size = style["fig_size"]
-    _, label_size, tick_size, legend_size = _resolve_text_sizes(
-        style, font_size, label_size, tick_size, legend_size
+    """Plot scatter series, each (x, y, label), (x, y, marker, label), or (x, y, color, marker, label).
+
+    Pass ``location=None`` for no legend.
+    """
+    fig, ax, style, tick_size, legend_size = start_plot(
+        ax, fig_size, label, font_size, label_size, tick_size, legend_size
     )
+    apply_grid(ax, grid or str(style["line_grid"]))
     if marker_size is None:
         marker_size = 28.0 * float(style["marker_scale"])
 
-    fig, ax = _prepare_axes(ax, fig_size)
-    ax.set_prop_cycle(color=list(style["palette"]))
-    ax.xaxis.label.set_size(label_size)
-    ax.yaxis.label.set_size(label_size)
-    if label:
-        ax.set_xlabel(label[0])
-        ax.set_ylabel(label[1])
-    apply_grid(ax, grid or str(style["line_grid"]))
-
     palette_iter = cycle(style["palette"])
-    for item in series:
-        x, y, color_key, marker_key, series_label = _parse_xy_marker_series(item)
+    for idx, item in enumerate(series):
+        x, y, color_key, marker_key, series_label = parse_xy_series(item, idx)
         color = resolve_color_key(color_key)
         if color is None:
             color = next(palette_iter)
-        marker, _ = _resolve_marker(marker_key)
+        marker, _ = resolve_marker_key(marker_key)
         ax.scatter(
             x,
             y,
@@ -155,7 +88,14 @@ def plot_scatter(
             zorder=3,
         )
 
-    _add_legend(ax, location, legend_size, ncols, columnspacing, legend_outside)
+    styled_legend(
+        ax,
+        location,
+        legend_size=legend_size,
+        ncols=ncols,
+        columnspacing=columnspacing,
+        legend_outside=legend_outside,
+    )
     ax.tick_params(axis="both", labelsize=tick_size)
     apply_axis_style(ax)
 
@@ -166,7 +106,7 @@ def plot_scatter(
 
 def plot_errorbar(
     series: List[Tuple],
-    location: str = "best",
+    location: Optional[str] = "best",
     fig_size: Optional[Tuple[float, float]] = None,
     label: Optional[Tuple[str, str]] = None,
     ax=None,
@@ -181,28 +121,23 @@ def plot_errorbar(
     fname: Optional[str] = None,
     legend_outside: bool | str = False,
 ):
-    """Plot line series with error bars."""
-    style = get_current_style()
-    if fig_size is None:
-        fig_size = style["fig_size"]
-    _, label_size, tick_size, legend_size = _resolve_text_sizes(
-        style, font_size, label_size, tick_size, legend_size
-    )
+    """Plot line series with error bars, each (x, y, yerr, label),
+    (x, y, yerr, marker, label), or (x, y, yerr, color, marker, label).
 
-    fig, ax = _prepare_axes(ax, fig_size)
-    ax.set_prop_cycle(color=list(style["palette"]))
-    ax.xaxis.label.set_size(label_size)
-    ax.yaxis.label.set_size(label_size)
-    if label:
-        ax.set_xlabel(label[0])
-        ax.set_ylabel(label[1])
+    Pass ``location=None`` for no legend.
+    """
+    fig, ax, style, tick_size, legend_size = start_plot(
+        ax, fig_size, label, font_size, label_size, tick_size, legend_size
+    )
     apply_grid(ax, grid or str(style["line_grid"]))
 
-    for item in series:
-        x, y, yerr, color_key, marker_key, series_label = _parse_errorbar_series(item)
+    for idx, item in enumerate(series):
+        x, y, yerr, color_key, marker_key, series_label = _parse_errorbar_series(
+            item, idx
+        )
         color = resolve_color_key(color_key)
         color_kwargs = {"color": color, "ecolor": color} if color is not None else {}
-        marker, marker_size = _resolve_marker(marker_key)
+        marker, marker_size = resolve_marker_key(marker_key)
         (line, _, _) = ax.errorbar(
             x,
             y,
@@ -221,7 +156,14 @@ def plot_errorbar(
         line.set_markerfacecolor(new_alpha(to_rgba(resolved_color), 0.3))
         line.set_markeredgecolor(resolved_color)
 
-    _add_legend(ax, location, legend_size, ncols, columnspacing, legend_outside)
+    styled_legend(
+        ax,
+        location,
+        legend_size=legend_size,
+        ncols=ncols,
+        columnspacing=columnspacing,
+        legend_outside=legend_outside,
+    )
     ax.tick_params(axis="both", labelsize=tick_size)
     apply_axis_style(ax)
 
@@ -244,13 +186,15 @@ def plot_box(
     fname: Optional[str] = None,
     legend_outside: bool | str = False,
 ):
-    """Plot grouped distributions as a box plot."""
-    style = get_current_style()
-    if fig_size is None:
-        fig_size = style["fig_size"]
-    _, label_size, tick_size, legend_size = _resolve_text_sizes(
-        style, font_size, label_size, tick_size, legend_size
+    """Plot grouped distributions as a box plot.
+
+    No legend by default, since tick labels already name each group; pass
+    ``location`` or ``legend_outside`` to add one.
+    """
+    fig, ax, style, tick_size, legend_size = start_plot(
+        ax, fig_size, label, font_size, label_size, tick_size, legend_size
     )
+    apply_grid(ax, grid or "major-y")
 
     values = []
     labels = []
@@ -262,14 +206,6 @@ def plot_box(
         labels.append(group_label)
         color = resolve_color_key(color_key)
         colors.append(color if color is not None else next(palette_iter))
-
-    fig, ax = _prepare_axes(ax, fig_size)
-    ax.xaxis.label.set_size(label_size)
-    ax.yaxis.label.set_size(label_size)
-    if label:
-        ax.set_xlabel(label[0])
-        ax.set_ylabel(label[1])
-    apply_grid(ax, grid or "major-y")
 
     box = ax.boxplot(
         values,
@@ -287,18 +223,16 @@ def plot_box(
             artist.set_linewidth(float(style["line_width"]))
             artist.set_color(str(style["axis_color"]))
 
-    if location is not None or legend_outside:
-        handles = [
+    styled_legend(
+        ax,
+        location,
+        legend_size=legend_size,
+        legend_outside=legend_outside,
+        handles=[
             Patch(facecolor=new_alpha(to_rgba(c), 0.28), edgecolor=c) for c in colors
-        ]
-        styled_legend(
-            ax,
-            location or "best",
-            legend_size=legend_size,
-            legend_outside=legend_outside,
-            handles=handles,
-            labels=labels,
-        )
+        ],
+        labels=labels,
+    )
 
     ax.tick_params(axis="both", labelsize=tick_size)
     apply_axis_style(ax)
@@ -326,20 +260,10 @@ def plot_heatmap(
     fname: Optional[str] = None,
 ):
     """Plot a matrix heatmap with optional annotations and colorbar."""
-    style = get_current_style()
-    if fig_size is None:
-        fig_size = style["fig_size"]
-    _, label_size, tick_size, legend_size = _resolve_text_sizes(
-        style, font_size, label_size, tick_size, legend_size
+    fig, ax, style, tick_size, legend_size = start_plot(
+        ax, fig_size, label, font_size, label_size, tick_size, legend_size
     )
-
-    fig, ax = _prepare_axes(ax, fig_size)
     image = ax.imshow(matrix, cmap=cmap, aspect="auto", zorder=2)
-    ax.xaxis.label.set_size(label_size)
-    ax.yaxis.label.set_size(label_size)
-    if label:
-        ax.set_xlabel(label[0])
-        ax.set_ylabel(label[1])
 
     if xticklabels is not None:
         ax.set_xticks(range(len(xticklabels)))

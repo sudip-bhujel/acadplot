@@ -341,12 +341,9 @@ def test_bar_patterns_apply_to_bar_variants():
     plt.close(fig)
 
     fig, ax = plot_grouped_bar(
-        [
-            ("G1", [(1.0, "blue", "diagonal", "A"), (2.0, "green", "cross", "B")]),
-            ("G2", [(1.5, "blue", "diagonal", "A"), (2.5, "green", "cross", "B")]),
-        ],
+        ["G1", "G2"],
+        [([1.0, 1.5], "blue", "diagonal", "A"), ([2.0, 2.5], "green", "cross", "B")],
         "upper left",
-        fname=None,
     )
     assert [patch.get_hatch() for patch in ax.patches] == [
         "///",
@@ -387,6 +384,31 @@ def test_plot_bar_dodges_series_that_share_x():
     fig, ax = plot_bar([([0], [2], "A"), ([1], [3], "B")], "upper left")
     assert [patch.get_x() + patch.get_width() / 2 for patch in ax.patches] == [0, 1]
     plt.close(fig)
+
+
+def test_location_none_hides_legend_and_markers_are_optional():
+    configure_plot_style(layout="paper-1col", theme="classic", latex=False)
+
+    fig, ax = plot_line([([0, 1], [1, 2], "A"), ([0, 1], [2, 3], "B")], location=None)
+    assert ax.get_legend() is None
+    assert [line.get_marker() for line in ax.get_lines()] == ["o", "s"]
+    plt.close(fig)
+
+    fig, ax = plot_errorbar([([0, 1], [1, 2], [0.1, 0.1], "A")])
+    assert ax.get_legend() is not None
+    assert ax.get_lines()[0].get_marker() == "o"
+    plt.close(fig)
+
+    fig, ax = plot_grouped_bar(["G1", "G2"], [([1, 2], "A")], location=None)
+    assert ax.get_legend() is None
+    plt.close(fig)
+
+    try:
+        plot_grouped_bar([("G1", [(1.0, "A")])], "upper left")
+    except TypeError as error:
+        assert "(categories, series, location)" in str(error)
+    else:
+        raise AssertionError("old grouped-bar call shape should raise TypeError")
 
 
 def test_default_save_uses_tight_bbox_without_padding():
@@ -598,10 +620,8 @@ def test_plot_smoke_and_vector_exports():
         ([0, 1, 2], [1.5, 2.5, 2.75], "square", "B"),
     ]
     bar_data = [([0, 1, 2], [1, 2, 3], "A")]
-    grouped_data = [
-        ("G1", [(1.0, "A"), (2.0, "B")]),
-        ("G2", [(1.5, "A"), (2.5, "B")]),
-    ]
+    grouped_categories = ["G1", "G2"]
+    grouped_data = [([1.0, 1.5], "A"), ([2.0, 2.5], "B")]
     stacked_categories = ["G1", "G2"]
     stacked_data = [([1, 2], "A"), ([2, 1], "B")]
 
@@ -613,7 +633,7 @@ def test_plot_smoke_and_vector_exports():
         plt.close(fig)
         fig, _ = plot_bar(bar_data, "upper left", fname=str(svg_path))
         plt.close(fig)
-        fig, _ = plot_grouped_bar(grouped_data, "upper left", fname=None)
+        fig, _ = plot_grouped_bar(grouped_categories, grouped_data, "upper left")
         plt.close(fig)
         fig, _ = plot_stacked_bar(
             stacked_categories,

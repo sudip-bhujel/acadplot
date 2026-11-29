@@ -1,9 +1,22 @@
 from typing import List
 
+import matplotlib.pyplot as plt
 from matplotlib.colors import is_color_like, to_rgba
 
 from .styles import get_current_style
 from .utils import colors, markers, new_alpha, patterns
+
+# Distinct filled shapes, cycled for series that omit a marker.
+_CYCLE_MARKERS = (
+    "circle",
+    "square",
+    "triangle_up",
+    "diamond",
+    "triangle_down",
+    "pentagon",
+    "star",
+    "x_filled",
+)
 
 
 def resolve_color_key(color_key: str | int | None) -> str | None:
@@ -32,6 +45,71 @@ def resolve_pattern_key(pattern_key: str | int | None) -> str | None:
     return pattern_key
 
 
+def resolve_marker_key(marker_key: str | int) -> tuple[str, float]:
+    """Resolve an AcadPlot marker name or index to (Matplotlib marker, size)."""
+    if isinstance(marker_key, int):
+        return list(markers.values())[marker_key]
+    return markers[marker_key]
+
+
+def cycle_marker(index: int) -> str:
+    """Return the default marker name for the series at ``index``."""
+    return _CYCLE_MARKERS[index % len(_CYCLE_MARKERS)]
+
+
+def parse_xy_series(series, index: int):
+    """Normalize (x, y, [color], [marker], label) to (x, y, color, marker, label)."""
+    if len(series) == 5:
+        return series
+    if len(series) == 4:
+        x, y, marker_key, label = series
+        return x, y, None, marker_key, label
+    if len(series) == 3:
+        x, y, label = series
+        return x, y, None, cycle_marker(index), label
+    raise ValueError(
+        "Series entries must be (x, y, label), (x, y, marker, label), "
+        "or (x, y, color, marker, label)."
+    )
+
+
+def resolve_text_sizes(style, font_size, label_size, tick_size, legend_size):
+    """Return (label, tick, legend) sizes: explicit size, else font_size, else style."""
+    sizes = []
+    for size, key in (
+        (label_size, "label_size"),
+        (tick_size, "tick_size"),
+        (legend_size, "legend_size"),
+    ):
+        if size is None:
+            size = float(style[key]) if font_size is None else font_size
+        sizes.append(size)
+    return tuple(sizes)
+
+
+def start_plot(ax, fig_size, label, font_size, label_size, tick_size, legend_size):
+    """Create or reuse axes and apply the setup shared by every plot helper.
+
+    Returns (fig, ax, style, tick_size, legend_size).
+    """
+    style = get_current_style()
+    label_size, tick_size, legend_size = resolve_text_sizes(
+        style, font_size, label_size, tick_size, legend_size
+    )
+    if ax is None:
+        fig, ax = plt.subplots(figsize=fig_size or style["fig_size"])
+    else:
+        fig = ax.figure
+
+    ax.set_prop_cycle(color=list(style["palette"]))
+    ax.xaxis.label.set_size(label_size)
+    ax.yaxis.label.set_size(label_size)
+    if label:
+        ax.set_xlabel(label[0])
+        ax.set_ylabel(label[1])
+    return fig, ax, style, tick_size, legend_size
+
+
 def draw(
     ax,
     x: List[float],
@@ -52,14 +130,8 @@ def draw(
         label (str): Label for the line.
     """
     color = resolve_color_key(color_key)
-
-    if isinstance(marker_key, int):
-        marker = list(markers.values())[marker_key]
-    elif isinstance(marker_key, str):
-        marker = markers[marker_key]
-
+    marker_style, marker_size = resolve_marker_key(marker_key)
     style = get_current_style()
-    marker_style, marker_size = marker
     color_kwargs = {"color": color} if color is not None else {}
 
     (line,) = ax.plot(
@@ -86,6 +158,7 @@ def draw_bar(
     label: str,
     width: float = 0.35,
     pattern_key: str | int | None = None,
+    bottom: List[float] | None = None,
 ):
     """Draw a bar on the given axes.
 
@@ -99,13 +172,14 @@ def draw_bar(
         width (float): Bar width. Defaults to 0.35.
         pattern_key (str | int | None): Hatch pattern name, index, raw Matplotlib
             hatch string, or None.
+        bottom (List[float] | None): Bar baselines, for stacking. Defaults to 0.
     """
     color = resolve_color_key(color_key)
     pattern = resolve_pattern_key(pattern_key)
     style = get_current_style()
     bar_alpha = float(style["bar_alpha"])
     bar_edge_color = str(style["bar_edge_color"])
-    color_kwargs = {"edgecolor": str(style["bar_edge_color"])}
+    color_kwargs = {"edgecolor": bar_edge_color}
     if color is not None:
         color_kwargs["facecolor"] = new_alpha(to_rgba(color), bar_alpha)
 
@@ -113,6 +187,7 @@ def draw_bar(
         x,
         y,
         width,
+        bottom=bottom,
         linewidth=float(style["bar_edge_width"]),
         hatch=pattern,
         label=label,
